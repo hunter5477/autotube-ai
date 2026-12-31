@@ -1,0 +1,3575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoTube AI — Daily Automated YouTube Videos for Any Niche</title>
+  <style>
+    :root {
+      --bg: #0b1116;
+      --surface: rgba(17, 26, 34, 0.92);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #0d9488;
+      --primary-hover: #14b8a6;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --red: #dc2626;
+      --red-hover: #ef4444;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 50% 0%, rgba(14, 165, 164, 0.22), transparent 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+    .hidden { display: none !important; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+    .main { padding: 36px 18px 64px; }
+
+    /* Navbar */
+    .header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11, 17, 22, 0.92);
+      border-bottom: 1px solid var(--border);
+      
+    }
+    .nav-inner {
+      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5a4 0%, #0f766e 55%, #d97706 100%);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand span.accent { color: #2dd4bf; }
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-btn, .nav-btn-m {
+      padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      color: #cbd5e1; transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover, .nav-btn-m:hover { color: #fff; background: rgba(255,255,255,0.06); }
+    .nav-btn.active, .nav-btn-m.active { color: #5eead4; background: rgba(13, 148, 136, 0.2); }
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .lang-btn {
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      border: 1px solid #334155; background: #1e293b; color: #e2e8f0;
+    }
+    .lang-btn:hover { border-color: #2dd4bf; }
+    .plan-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 8px;
+      background: rgba(148, 163, 184, 0.12); border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #cbd5e1; font-size: 12px; font-weight: 700;
+    }
+    .plan-chip.active {
+      background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7;
+    }
+    .nav-mobile {
+      display: none; border-top: 1px solid var(--border); padding: 6px 12px;
+      justify-content: space-around;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      transition: background 0.15s, transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: #1e293b; border: 1px solid #334155; color: #f1f5f9; }
+    .btn-secondary:hover:not(:disabled) { background: #273549; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-red:hover:not(:disabled) { background: var(--red-hover); }
+    .btn-amber { background: #f59e0b; color: #0f172a; }
+    .btn-amber:hover:not(:disabled) { background: #fbbf24; }
+    .btn-amber-outline {
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); color: #fcd34d;
+    }
+    .btn-amber-outline:hover { background: rgba(245, 158, 11, 0.2); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+    .btn-lg { padding: 14px 26px; font-size: 15px; border-radius: 12px; }
+    .w-full { width: 100%; }
+
+    /* Cards */
+    .glass {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px;
+    }
+    .glass-sm { padding: 18px; border-radius: 14px; }
+
+    /* Home */
+    .hero { text-align: center; max-width: 790px; margin: 0 auto 48px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(13, 148, 136, 0.12); border: 1px solid rgba(45, 212, 191, 0.35);
+      color: #5eead4; font-size: 12px; font-weight: 700; margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 46px);
+      font-weight: 800; line-height: 1.15; letter-spacing: -0.025em;
+      margin: 0 0 16px; color: #fff;
+    }
+    .hero p { font-size: clamp(15px, 2vw, 18px); color: #cbd5e1; margin: 0 auto 26px; max-width: 650px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    .section-title { font-size: 22px; font-weight: 800; text-align: center; margin: 0 0 22px; color: #fff; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 40px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 28px; }
+    .icon-box {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: rgba(13, 148, 136, 0.15); border: 1px solid rgba(45, 212, 191, 0.3);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #2dd4bf; margin-bottom: 12px; font-size: 18px;
+    }
+    .card-title { font-size: 16px; font-weight: 700; color: #fff; margin: 0 0 6px; }
+    .card-text { font-size: 13.5px; color: #cbd5e1; margin: 0; }
+
+    /* Pipeline preview card */
+    .demo-row { display: flex; gap: 28px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .demo-left { flex: 1 1 320px; }
+    .demo-tag { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber); }
+    .demo-right {
+      flex: 0 0 320px; max-width: 100%;
+      background: #0c141b; border: 1px solid #1e293b; border-radius: 12px; padding: 16px;
+    }
+    .pipe-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .pipe-step {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #17222d; border-radius: 8px; padding: 9px 12px; font-size: 12.5px; margin-bottom: 7px;
+    }
+    .pipe-step.live {
+      background: rgba(13, 148, 136, 0.18); border: 1px solid rgba(45, 212, 191, 0.35); color: #99f6e4; margin-bottom: 0;
+    }
+
+    /* Dashboard */
+    .dash-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      margin-bottom: 22px;
+    }
+    .dash-head h2 { margin: 0; font-size: 22px; }
+    .dash-head p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+    .yt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid #334155; background: #1e293b; color: #cbd5e1;
+    }
+    .status-pill.on { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.12); color: #6ee7b7; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
+    .status-pill.on .dot { background: #10b981; }
+
+    .dash-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; margin-bottom: 22px; }
+    .field { margin-bottom: 14px; }
+    .label { display: block; font-size: 12.5px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    .input, .select {
+      width: 100%; padding: 11px 13px; border-radius: 10px;
+      background: #0c141b; border: 1px solid #334155; color: #fff; font-size: 14px;
+    }
+    .input:focus, .select:focus { outline: none; border-color: #2dd4bf; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .btn-row .btn { flex: 1 1 180px; }
+
+    .progress-box {
+      margin-top: 14px; padding: 14px; border-radius: 10px;
+      background: #0c141b; border: 1px solid rgba(45, 212, 191, 0.35);
+    }
+    .progress-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }
+    .progress-track { width: 100%; height: 10px; border-radius: 999px; background: #1e293b; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #14b8a6, #f59e0b); transition: width 0.3s ease; }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+    .stat-card { background: #0c141b; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 18px; font-weight: 800; margin-top: 4px; color: #fff; }
+    .note-box {
+      background: rgba(13, 148, 136, 0.12); border: 1px solid rgba(45, 212, 191, 0.28);
+      border-radius: 10px; padding: 12px 14px; font-size: 12.5px; color: #ccfbf1; margin-bottom: 14px;
+    }
+
+    .job-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: #0c141b; border: 1px solid #1e293b; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
+    }
+    .job-title { font-weight: 700; font-size: 14px; color: #fff; margin-bottom: 2px; }
+    .job-meta { font-size: 12px; color: var(--muted); }
+    .job-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .job-badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .empty-state {
+      text-align: center; padding: 28px; border-radius: 12px;
+      border: 1px dashed #334155; background: rgba(12, 20, 27, 0.6); color: var(--muted); font-size: 13.5px;
+    }
+
+    /* Pricing */
+    .pricing-head { text-align: center; max-width: 640px; margin: 0 auto 28px; }
+    .pricing-head h2 { font-size: 30px; margin: 0 0 8px; }
+    .pricing-head p { color: #cbd5e1; margin: 0; }
+    .plan-card {
+      position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+    }
+    .plan-card.popular { border-color: #2dd4bf; box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.35); }
+    .popular-tag {
+      position: absolute; top: -12px; right: 18px; padding: 3px 12px; border-radius: 999px;
+      background: #f59e0b; color: #0f172a; font-size: 11px; font-weight: 800;
+    }
+    .plan-price { font-size: 32px; font-weight: 800; color: #fff; margin: 6px 0 12px; }
+    .plan-list { list-style: none; padding: 0; margin: 0; font-size: 13.5px; color: #cbd5e1; }
+    .plan-list li { display: flex; gap: 8px; margin-bottom: 8px; }
+    .pricing-note { text-align: center; font-size: 12px; color: var(--muted); max-width: 640px; margin: 18px auto 0; }
+
+    /* Modal & Toast */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.78);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box { max-width: 440px; width: 100%; background: #111a22; border: 1px solid #334155; border-radius: 16px; padding: 22px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-size: 17px; }
+    .modal-body { font-size: 13.5px; color: #cbd5e1; margin-bottom: 16px; }
+    .modal-body pre {
+      background: #090f14; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 12px; font-size: 12px; white-space: pre-wrap; word-break: break-word; color: #e2e8f0; margin: 0;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 70;
+      padding: 12px 16px; border-radius: 12px; background: #0f172a;
+      border: 1px solid rgba(45, 212, 191, 0.5); color: #fff; font-size: 13.5px; font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    }
+
+    .admin-wrap { max-width: 900px; margin: 0 auto; }
+    .admin-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 14px 16px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255,255,255,0.08);
+      flex-wrap: wrap;
+    }
+    .admin-row.off { opacity: 0.7; border-color: rgba(244, 63, 94, 0.35); }
+    .admin-meta { min-width: 220px; flex: 1; }
+    .admin-name { font-weight: 700; color: #fff; font-size: 14.5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .admin-link { font-size: 12px; color: #5eead4; word-break: break-all; margin-top: 3px; display: inline-block; }
+    .admin-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .slot-bar { width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 10px; }
+    .slot-fill { height: 100%; background: linear-gradient(90deg, #10b981, #2dd4bf); transition: width 0.25s; }
+    .slot-fill.full { background: linear-gradient(90deg, #f59e0b, #f43f5e); }
+    .pill-on { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .pill-off { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.4); }
+    .about-wrap { max-width: 820px; margin: 0 auto; }
+    .about-card { padding: 26px 28px; margin-bottom: 18px; line-height: 1.75; color: #cbd5e1; font-size: 14.5px; }
+    .about-card h3 { color: #fff; font-size: 19px; margin: 0 0 10px; }
+    .about-card p { margin: 0 0 12px; }
+    .about-card p:last-child { margin-bottom: 0; }
+    .about-meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .about-meta-box { padding: 16px; border-radius: 14px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255,255,255,0.08); }
+    .about-meta-k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #5eead4; font-weight: 700; }
+    .about-meta-v { font-size: 15px; font-weight: 700; color: #fff; margin-top: 4px; }
+    .footer-link { background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 12px; padding: 2px 6px; text-decoration: underline; text-underline-offset: 3px; }
+    .footer-link:hover { color: #5eead4; }
+    .footer-links-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .legal-tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
+    .legal-tab { padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: rgba(15,23,42,0.72); color: #94a3b8; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .legal-tab.active { border-color: #2dd4bf; background: rgba(45,212,191,0.16); color: #5eead4; }
+    .about-card ul { margin: 8px 0 12px; padding-left: 20px; }
+    .about-card li { margin-bottom: 6px; }
+
+    @media (max-width: 720px) { .about-meta-grid { grid-template-columns: 1fr; } }
+    .auth-wrap { max-width: 480px; margin: 18px auto 0; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 12px; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255,255,255,0.08); margin-bottom: 18px; }
+    .auth-tab { border: none; background: transparent; color: #94a3b8; font-weight: 700; font-size: 13.5px; padding: 9px 12px; border-radius: 9px; cursor: pointer; }
+    .auth-tab.active { background: rgba(45, 212, 191, 0.16); color: #5eead4; }
+    .profile-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+    .avatar-circle { width: 52px; height: 52px; border-radius: 999px; background: linear-gradient(135deg, #14b8a6, #3b82f6); color: #fff; font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .nav-account-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(15,23,42,0.75); color: #e2e8f0; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .nav-account-btn:hover { border-color: #2dd4bf; color: #5eead4; }
+    .mini-avatar { width: 20px; height: 20px; border-radius: 999px; background: linear-gradient(135deg, #14b8a6, #3b82f6); color: #fff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-tiktok { background: #111827; color: #fff; border: 1px solid rgba(45,212,191,0.55); box-shadow: 0 0 0 1px rgba(244,63,94,0.35); }
+    .btn-tiktok:hover { background: #1f2937; border-color: #2dd4bf; }
+    @media (max-width: 900px) {
+      .grid-3, .dash-grid { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 680px) {
+      .nav-links, .plan-chip { display: none; }
+      .nav-mobile { display: flex; }
+      .grid-4, .form-row-2 { grid-template-columns: 1fr; }
+      .demo-right { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container nav-inner">
+      <button id="brandBtn" class="brand">
+        <span class="brand-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </span>
+        <span>AutoTube <span class="accent">AI</span></span>
+      </button>
+
+      <nav class="nav-links">
+        <button data-tab="home" class="nav-btn"></button>
+        <button data-tab="dashboard" class="nav-btn"></button>
+      </nav>
+
+      <div class="nav-right">
+        <select id="langSelect" class="lang-btn" aria-label="Language">
+          <option value="en">EN • English</option>
+          <option value="so">SO • Soomaali</option>
+          <option value="ar">AR • العربية</option>
+          <option value="es">ES • Español</option>
+          <option value="fr">FR • Français</option>
+        </select>
+        <span id="navPlanChip" class="plan-chip"></span>
+        <button id="navAccountBtn" class="nav-account-btn"></button>
+        <button id="navCtaBtn" class="btn btn-primary btn-sm"></button>
+      </div>
+    </div>
+    <div class="nav-mobile">
+      <button data-tab="home" class="nav-btn-m"></button>
+      <button data-tab="dashboard" class="nav-btn-m"></button>
+    </div>
+  </header>
+
+  <main class="container main">
+
+    <!-- HOME -->
+    <section id="view-home">
+      <div class="hero">
+        <div id="heroBadge" class="hero-badge"></div>
+        <h1 id="heroTitle"></h1>
+        <p id="heroSubtitle"></p>
+        <div class="hero-actions">
+          <button id="heroYtBtn" class="btn btn-red btn-lg"></button>
+          <button id="heroTtBtn" class="btn btn-tiktok btn-lg"></button>
+          <button id="heroStartBtn" class="btn btn-primary btn-lg"></button>
+        </div>
+      </div>
+
+      <h2 id="howTitle" class="section-title"></h2>
+      <div id="howGrid" class="grid-3"></div>
+
+      <div class="glass demo-row">
+        <div class="demo-left">
+          <span id="demoTag" class="demo-tag"></span>
+          <h3 id="demoTitle" style="font-size:22px;margin:6px 0 8px;color:#fff;"></h3>
+          <p id="demoDesc" style="font-size:14px;color:#cbd5e1;margin:0;"></p>
+        </div>
+        <div class="demo-right">
+          <div class="pipe-head">
+            <span>Daily Auto-Pilot</span>
+            <span style="color:#34d399;font-weight:700;">2 Videos / Day</span>
+          </div>
+          <div class="pipe-step"><span>1. Auto Topic (Any Niche)</span><span style="color:#34d399;">&#10003;</span></div>
+          <div class="pipe-step"><span>2. Gemini Script + SEO</span><span style="color:#34d399;">&#10003;</span></div>
+          <div class="pipe-step"><span>3. Piper Voice &amp; 1080p Render</span><span style="color:#34d399;">&#10003;</span></div>
+          <div class="pipe-step live"><strong>4. Auto-Upload YouTube</strong><strong>DAILY</strong></div>
+        </div>
+      </div>
+
+      <div id="featuresGrid" class="grid-4"></div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="hidden">
+      <div class="glass dash-head">
+        <div>
+          <h2 id="dashTitle"></h2>
+          <p id="dashSub"></p>
+        </div>
+        <div class="yt-actions">
+          <div id="ytStatusBadge" class="status-pill"><span class="dot"></span><span id="ytStatusText"></span></div>
+          <button id="ytConnectBtn" class="btn btn-red btn-sm"></button>
+          <div id="ttStatusBadge" class="status-pill"><span class="dot"></span><span id="ttStatusText"></span></div>
+          <button id="ttConnectBtn" class="btn btn-tiktok btn-sm"></button>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- Daily Auto-Pilot Form -->
+        <div class="glass">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+            <h3 id="autoTitle" style="margin:0;font-size:18px;"></h3>
+            <span id="autoStatusBadge" class="plan-chip"></span>
+          </div>
+
+          <div class="field">
+            <label id="modeLabel" for="topicMode" class="label"></label>
+            <select id="topicMode" class="select">
+              <option value="history">History &amp; Documentaries</option>
+              <option value="tech">Tech, AI &amp; Gadgets</option>
+              <option value="finance">Business, Money &amp; Finance</option>
+              <option value="motivation">Motivation &amp; Self-Improvement</option>
+              <option value="sports">Sports &amp; Football</option>
+              <option value="islam">Islam &amp; Daily Reminders</option>
+              <option value="entertainment">Top 10, News &amp; Entertainment</option>
+              <option value="lifestyle">Health, Cooking &amp; Travel</option>
+              <option value="custom">Custom Niche / Anything Else</option>
+            </select>
+          </div>
+
+          <div id="customTopicWrap" class="field hidden">
+            <label id="customTopicLabel" for="customTopicInput" class="label"></label>
+            <input id="customTopicInput" type="text" class="input" />
+          </div>
+
+          <div class="form-row-2">
+            <div>
+              <label id="langLabel" for="videoLang" class="label"></label>
+              <select id="videoLang" class="select">
+                <option value="English">English</option>
+                <option value="Somali">Af-Soomaali (Somali)</option>
+                <option value="Arabic">العربية (Arabic)</option>
+                <option value="Spanish">Español (Spanish)</option>
+                <option value="French">Français (French)</option>
+                <option value="German">Deutsch (German)</option>
+                <option value="Turkish">Türkçe (Turkish)</option>
+                <option value="Swahili">Kiswahili (Swahili)</option>
+                <option value="Portuguese">Português (Portuguese)</option>
+                <option value="Hindi">हिन्दी (Hindi)</option>
+                <option value="Indonesian">Bahasa Indonesia</option>
+                <option value="Italian">Italiano (Italian)</option>
+                <option value="Dutch">Nederlands (Dutch)</option>
+                <option value="Russian">Русский (Russian)</option>
+              </select>
+            </div>
+            <div>
+              <label id="durLabel" for="videoDuration" class="label"></label>
+              <select id="videoDuration" class="select">
+                <option value="1">1 min (Short)</option>
+                <option value="3">3 min (TikTok 9:16)</option>
+                <option value="10">10 min</option>
+                <option value="20" selected>20 min</option>
+              </select>
+              <div id="ttFormatNote" style="font-size:11.5px;color:#5eead4;margin-top:6px;font-weight:600;"></div>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div>
+              <label id="voiceLabel" for="videoVoice" class="label"></label>
+              <select id="videoVoice" class="select">
+                <option value="Piper — Ryan">Piper — Ryan</option>
+                <option value="Piper — Deep">Piper — Deep</option>
+              </select>
+            </div>
+            <div>
+              <label id="timeLabel" for="uploadTime" class="label"></label>
+              <select id="uploadTime" class="select">
+                <option value="12:00 UTC">12:00 UTC (2:00 PM EET / 3:00 PM EAT)</option>
+                <option value="15:00 UTC">15:00 UTC (5:00 PM EET / 6:00 PM EAT)</option>
+                <option value="18:00 UTC">18:00 UTC (8:00 PM EET / 9:00 PM EAT)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="saveScheduleBtn" class="btn btn-primary btn-lg"></button>
+            <button id="runNowBtn" class="btn btn-secondary btn-lg"></button>
+          </div>
+
+          <div id="progressPanel" class="progress-box hidden">
+            <div class="progress-head">
+              <span id="progressLabel" style="color:#5eead4;"></span>
+              <span id="progressPct" style="color:#fff;">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressBar" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subscription Status -->
+        <div class="glass">
+          <h3 id="subCardTitle" style="margin:0;font-size:18px;"></h3>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div id="statPlanLabel" class="stat-label"></div>
+              <div id="statPlanValue" class="stat-value">Free</div>
+            </div>
+            <div class="stat-card">
+              <div id="statScheduleLabel" class="stat-label"></div>
+              <div id="statScheduleValue" class="stat-value" style="color:#2dd4bf;">Off</div>
+            </div>
+          </div>
+          <div id="simpleNote" class="note-box"></div>
+          <button id="managePlanBtn" class="btn btn-amber-outline w-full"></button>
+        </div>
+      </div>
+
+      <div class="glass">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 id="jobsTitle" style="margin:0;font-size:18px;"></h3>
+          <span id="jobsCount" style="font-size:12px;color:var(--muted);">0</span>
+        </div>
+        <div id="jobsList"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN: 100 INVITE-ONLY USERS -->
+    <section id="view-admin" class="hidden">
+      <div class="admin-wrap">
+        <div id="adminLockArea" class="glass" style="max-width:420px;margin:40px auto;padding:28px;text-align:center;">
+          <div style="font-size:28px;margin-bottom:8px;">&#128274;</div>
+          <h2 style="margin:0 0 6px;font-size:22px;">Owner Admin Access</h2>
+          <p style="margin:0 0 18px;font-size:13px;color:#94a3b8;">Private panel — enter your admin PIN to continue.</p>
+          <input id="adminPinInput" type="password" inputmode="numeric" class="input" placeholder="Enter PIN" style="text-align:center;letter-spacing:0.25em;font-size:18px;" />
+          <p id="adminPinErr" class="hidden" style="color:#fda4af;font-size:12.5px;margin:8px 0 0;">Wrong PIN. Please try again.</p>
+          <div style="display:flex;gap:10px;margin-top:16px;">
+            <button id="adminBackBtn" class="btn btn-secondary btn-sm" style="flex:1;">Back</button>
+            <button id="adminUnlockBtn" class="btn btn-primary btn-sm" style="flex:1;">Unlock</button>
+          </div>
+        </div>
+
+        <div id="adminUnlockedArea" class="hidden">
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <button id="adminLockBtn" class="btn btn-secondary btn-sm">&#128274; Lock Admin</button>
+        </div>
+        <div class="pricing-head" style="margin-bottom:20px;">
+          <h2 id="adminTitle"></h2>
+          <p id="adminSub"></p>
+        </div>
+
+        <div class="glass" style="padding:20px;margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div id="adminSlotLabel" style="font-size:12px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;"></div>
+              <div id="adminSlotCount" style="font-size:28px;font-weight:800;color:#fff;margin-top:2px;"></div>
+            </div>
+            <div id="adminSlotRemain" class="plan-chip active"></div>
+          </div>
+          <div class="slot-bar"><div id="adminSlotFill" class="slot-fill" style="width:0%;"></div></div>
+        </div>
+
+        <div class="glass" style="padding:20px;margin-bottom:18px;">
+          <h3 id="adminAddTitle" class="card-title" style="margin-bottom:12px;"></h3>
+          <div class="grid-2" style="gap:12px;">
+            <div>
+              <label id="adminNameLbl" class="label" for="adminNameInput"></label>
+              <input id="adminNameInput" type="text" class="input" placeholder="Ali Hassan / ali@gmail.com" />
+            </div>
+            <div>
+              <label id="adminPlatformLbl" class="label" for="adminPlatformSelect">Platform</label>
+              <select id="adminPlatformSelect" class="select">
+                <option value="both">YouTube + TikTok</option>
+                <option value="youtube">YouTube Only</option>
+                <option value="tiktok">TikTok Only (3m • 9:16)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2" style="gap:12px;margin-top:12px;">
+            <div id="adminYtWrap">
+              <label id="adminYtLbl" class="label" for="adminYtInput"></label>
+              <input id="adminYtInput" type="url" class="input" placeholder="https://www.youtube.com/@Channel" />
+            </div>
+            <div id="adminTtWrap">
+              <label id="adminTtLbl" class="label" for="adminTtInput">TikTok Link / @handle</label>
+              <input id="adminTtInput" type="url" class="input" placeholder="https://www.tiktok.com/@Handle" />
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-end;margin-top:12px;flex-wrap:wrap;">
+            <div style="min-width:160px;">
+              <label id="adminVideosLbl" class="label" for="adminVideosSelect"></label>
+              <select id="adminVideosSelect" class="select">
+                <option value="2">2 videos / day</option>
+                <option value="1">1 video / day</option>
+              </select>
+            </div>
+            <button id="adminAddBtn" class="btn btn-primary btn-sm" style="height:42px;padding:0 20px;"></button>
+          </div>
+          <p id="adminErr" class="hidden" style="color:#fda4af;font-size:12.5px;margin:10px 0 0;"></p>
+        </div>
+
+        <div class="glass" style="padding:20px;margin-bottom:18px;">
+          <h3 id="adminVipTitle" class="card-title" style="margin-bottom:8px;">VIP Invite Codes (Admin Only)</h3>
+          <p id="adminVipSub" style="font-size:12.5px;color:#94a3b8;margin:0 0 12px;"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+            <input id="adminVipCustomInput" type="text" class="input" placeholder="Optional custom code (e.g. HUNTER-01)" style="flex:1;min-width:190px;height:40px;" />
+            <button id="adminGenVipBtn" class="btn btn-primary btn-sm" style="height:40px;padding:0 18px;"></button>
+          </div>
+          <div id="adminVipCodesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div class="glass" style="padding:20px;">
+          <h3 id="adminListTitle" class="card-title" style="margin-bottom:12px;"></h3>
+          <div id="adminUsersList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div class="glass" style="padding:16px 20px;margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div style="font-size:13px;color:#cbd5e1;"><strong>Change Admin PIN</strong> (demo local lock)</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="adminNewPinInput" type="password" inputmode="numeric" class="input" placeholder="New PIN (4+ digits)" style="width:160px;height:36px;" />
+            <button id="adminSavePinBtn" class="btn btn-secondary btn-sm">Save PIN</button>
+          </div>
+        </div>
+
+        <div id="adminNote" class="glass glass-sm pricing-note" style="max-width:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACCOUNT: LOGIN & PROFILE -->
+    <section id="view-account" class="hidden">
+      <div class="auth-wrap">
+        <!-- Logged Out -->
+        <div id="authLoggedOut" class="glass" style="padding:26px;">
+          <div style="text-align:center;margin-bottom:18px;">
+            <h2 id="authTitle" style="margin:0 0 6px;font-size:24px;">Welcome Back</h2>
+            <p id="authSubtitle" style="margin:0;font-size:13px;color:#94a3b8;">Sign in or create your AutoTube AI profile.</p>
+          </div>
+          <div class="auth-tabs">
+            <button id="authTabLogin" class="auth-tab active">Log In</button>
+            <button id="authTabSignup" class="auth-tab">Create Account</button>
+          </div>
+
+          <div id="loginForm">
+            <label class="label" for="loginEmail">Email *</label>
+            <input id="loginEmail" type="email" class="input" placeholder="you@gmail.com" />
+            <label class="label" for="loginPassword" style="margin-top:12px;">Password *</label>
+            <input id="loginPassword" type="password" class="input" placeholder="••••••••" />
+            <p id="loginErr" class="hidden" style="color:#fda4af;font-size:12.5px;margin:8px 0 0;"></p>
+            <button id="loginSubmitBtn" class="btn btn-primary w-full" style="margin-top:16px;">Log In</button>
+          </div>
+
+          <div id="signupForm" class="hidden">
+            <label class="label" for="signupName">Full Name *</label>
+            <input id="signupName" type="text" class="input" placeholder="Your Full Name" />
+            <label class="label" for="signupEmail" style="margin-top:12px;">Email *</label>
+            <input id="signupEmail" type="email" class="input" placeholder="you@gmail.com" />
+            <label class="label" for="signupPassword" style="margin-top:12px;">Password (min 6 chars) *</label>
+            <input id="signupPassword" type="password" class="input" placeholder="Create a password" />
+            <label class="label" for="signupYt" style="margin-top:12px;">YouTube Channel Link (Optional)</label>
+            <input id="signupYt" type="url" class="input" placeholder="https://www.youtube.com/@YourChannel" />
+            <p id="signupErr" class="hidden" style="color:#fda4af;font-size:12.5px;margin:8px 0 0;"></p>
+            <button id="signupSubmitBtn" class="btn btn-primary w-full" style="margin-top:16px;">Create Profile</button>
+          </div>
+
+          <p id="authNote" style="font-size:11.5px;color:#64748b;text-align:center;margin:16px 0 0;">Demo preview: profiles are saved locally in this browser. Live site connects to Supabase Auth.</p>
+        </div>
+
+        <!-- Logged In Profile -->
+        <div id="authLoggedIn" class="glass hidden" style="padding:26px;">
+          <div class="profile-head">
+            <div id="profileAvatar" class="avatar-circle">U</div>
+            <div style="flex:1;min-width:160px;">
+              <div id="profileDisplayName" style="font-size:19px;font-weight:800;color:#fff;"></div>
+              <div id="profileDisplayEmail" style="font-size:13px;color:#94a3b8;"></div>
+            </div>
+            <button id="logoutBtn" class="btn btn-red btn-sm">Log Out</button>
+          </div>
+
+          <div class="grid-2" style="gap:10px;margin-bottom:18px;">
+            <div class="about-meta-box" style="padding:12px 14px;">
+              <div class="about-meta-k">Active Plan</div>
+              <div id="profilePlanVal" class="about-meta-v" style="font-size:14px;">Not Subscribed</div>
+            </div>
+            <div class="about-meta-box" style="padding:12px 14px;">
+              <div class="about-meta-k">YouTube Status</div>
+              <div id="profileYtVal" class="about-meta-v" style="font-size:14px;">Not Connected</div>
+            </div>
+            <div class="about-meta-box" style="padding:12px 14px;grid-column:1 / -1;">
+              <div class="about-meta-k">TikTok Status</div>
+              <div id="profileTtVal" class="about-meta-v" style="font-size:14px;">Not Connected</div>
+            </div>
+          </div>
+
+          <label class="label" for="editProfileName">Full Name</label>
+          <input id="editProfileName" type="text" class="input" />
+          <label class="label" for="editProfileYt" style="margin-top:12px;">YouTube Channel Link</label>
+          <input id="editProfileYt" type="url" class="input" placeholder="https://www.youtube.com/@YourChannel" />
+          <p id="profileErr" class="hidden" style="color:#fda4af;font-size:12.5px;margin:8px 0 0;"></p>
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+            <button id="saveProfileBtn" class="btn btn-primary btn-sm" style="flex:1;">Save Profile</button>
+            <button id="profileGoDashBtn" class="btn btn-secondary btn-sm" style="flex:1;">Open Dashboard</button>
+          </div>
+          <div id="freeCodeRequestArea" style="margin-top:16px;padding:14px;border-radius:12px;background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.09);">
+            <div id="freeCodeTitle" style="font-size:13.5px;font-weight:700;color:#fff;margin-bottom:4px;"></div>
+            <div id="freeCodeSub" style="font-size:12px;color:#94a3b8;margin-bottom:10px;"></div>
+            <div id="freeCodeStatusBadge" class="hidden" style="font-size:12px;font-weight:700;padding:8px 12px;border-radius:10px;margin-bottom:10px;"></div>
+            <div id="freeCodeForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input id="freeCodeInput" type="text" class="input" placeholder="e.g. HUNTER-01" style="flex:1;min-width:140px;height:38px;" />
+              <button id="submitFreeCodeBtn" class="btn btn-primary btn-sm" style="height:38px;"></button>
+            </div>
+            <p id="freeCodeErr" class="hidden" style="color:#fda4af;font-size:12px;margin:6px 0 0;"></p>
+          </div>
+          <div id="subCancelArea" style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);">
+            <div id="deletionWarningBox" class="hidden" style="padding:12px 14px;border-radius:12px;background:rgba(244,63,94,0.12);border:1px solid rgba(244,63,94,0.4);color:#fecdd3;font-size:12.5px;margin-bottom:10px;">
+              <div id="deletionWarningText" style="font-weight:600;margin-bottom:8px;"></div>
+              <button id="reactivateSubBtn" class="btn btn-primary btn-sm">Keep My Data / Undo Cancel</button>
+            </div>
+            <button id="cancelSubBtn" class="btn btn-red btn-sm w-full hidden">Cancel Subscription (Auto-Delete Data in 30 Days)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="view-about" class="hidden">
+      <div class="about-wrap">
+        <div style="margin-bottom:14px;">
+          <button id="aboutBackBtn" class="btn btn-secondary btn-sm">&larr; Back to Home</button>
+        </div>
+        <div class="pricing-head" style="margin-bottom:22px;">
+          <h2 id="aboutTitle"></h2>
+          <p id="aboutSubtitle"></p>
+        </div>
+        <div id="aboutMetaGrid" class="about-meta-grid"></div>
+        <div id="aboutBody"></div>
+        <div style="text-align:center;margin-top:22px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <button id="aboutStartBtn" class="btn btn-primary btn-sm"></button>
+          <button id="aboutPriceBtn" class="btn btn-secondary btn-sm"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEGAL: PRIVACY, TERMS, REFUND -->
+    <section id="view-legal" class="hidden">
+      <div class="about-wrap">
+        <div style="margin-bottom:14px;">
+          <button id="legalBackBtn" class="btn btn-secondary btn-sm">&larr; Back to Home</button>
+        </div>
+        <div class="legal-tabs">
+          <button data-legal="privacy" class="legal-tab" id="legalTabPrivacy">Privacy Policy</button>
+          <button data-legal="terms" class="legal-tab" id="legalTabTerms">Terms of Service</button>
+        </div>
+        <div class="pricing-head" style="margin-bottom:20px;">
+          <h2 id="legalTitle"></h2>
+          <p id="legalUpdated" style="font-size:12.5px;color:#94a3b8;"></p>
+        </div>
+        <div id="legalBody"></div>
+        <div id="legalReviewNote" class="glass glass-sm pricing-note" style="max-width:none;margin-top:16px;"></div>
+      </div>
+    </section>
+
+  </main>
+  <footer style="max-width:1120px;margin:28px auto 20px;padding:0 20px;display:flex;justify-content:space-between;align-items:center;color:#475569;font-size:11.5px;">
+    <div class="footer-links-wrap"><span>&copy; AutoTube AI</span><button id="footerAboutBtn" class="footer-link">About</button><button id="footerPrivacyBtn" class="footer-link">Privacy Policy</button><button id="footerTermsBtn" class="footer-link">Terms</button></div>
+    <button id="secretAdminBtn" title="Owner" aria-label="Owner access" style="background:transparent;border:none;color:#334155;cursor:pointer;font-size:13px;padding:4px 8px;border-radius:6px;">&bull;</button>
+  </footer>
+
+  <!-- Modal -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle"></h3>
+        <button id="modalCloseBtn" style="font-size:20px;color:#94a3b8;padding:0 6px;">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const I18N = {
+      en: {
+        nav: { home: "Home", dashboard: "Dashboard", pricing: "Pricing", admin: "Admin" },
+        navCta: "Enter Invite Code",
+        planInactive: "No Active Plan",
+        planActive: "Active • 2/Day",
+        heroBadge: "No Credits • No Tokens • 2 Videos Uploaded Every Day",
+        heroTitle: "Pay once a month. Get 2 YouTube videos uploaded every day — any niche.",
+        heroSubtitle: "Connect your YouTube channel with one click. AutoTube AI automatically picks a fresh topic, creates the full 1080p video, and uploads it to your channel every single day.",
+        heroStart: "Open Studio",
+        heroYt: "Connect YouTube",
+        payBanner: "YouTube connected! Now pay below to start your 2 daily auto-uploads.",
+        heroPricing: "See Plans",
+        howTitle: "How It Works (Set It Once & Relax)",
+        howSteps: [
+          { icon: "&#128179;", t: "1. Choose Your Plan", d: "Simply pay for your plan — no confusing credits, no API keys, no tokens." },
+          { icon: "&#9654;", t: "2. Connect YouTube", d: "Click Connect YouTube once and pick your language, length, and daily upload time." },
+          { icon: "&#8679;", t: "3. Automatic Daily Uploads", d: "Every day at your chosen time, a brand-new 1080p video in your chosen niche goes live on your channel." }
+        ],
+        demoTag: "Fully Automated",
+        demoTitle: "One setup &rarr; 60 videos a month in any niche",
+        demoDesc: "No editing, no scripting, no token.json files. Gemini AI, Piper Voice, and FFmpeg run automatically on our backend every single day.",
+        features: [
+          { icon: "&#128197;", t: "2 Videos Every Day", d: "Double your growth with 2 automatic daily uploads." },
+          { icon: "&#128274;", t: "Zero Technical Setup", d: "Customers never touch API keys or token.json." },
+          { icon: "&#127760;", t: "14+ Languages", d: "English, Somali, Arabic, Spanish, French, Turkish, Swahili & more." },
+          { icon: "&#128196;", t: "SEO Ready", d: "Title, description, hashtags, and tags included automatically." }
+        ],
+        dashTitle: "Daily Auto-Pilot Studio",
+        dashSub: "Connect your channel once and let AutoTube AI post 2 videos every day.",
+        ytConnected: "YouTube: Connected",
+        ytDisconnected: "YouTube: Not Connected",
+        ytConnectBtn: "Connect YouTube",
+        ytLinkLabel: "Link-ga YouTube-kaaga *",
+        ytLinkPlaceholder: "https://www.youtube.com/@ChannelKaaga",
+        ytLinkError: "Fadlan geli link sax ah oo YouTube ah (tusaale: https://www.youtube.com/@ChannelKaaga).",
+        channelNameLabel: "Magaca Kanaalka (Ikhtiyaari)",
+        ytLinkLabel: "YouTube Channel Link *",
+        ytLinkPlaceholder: "https://www.youtube.com/@YourChannel",
+        ytLinkError: "Please enter a valid YouTube channel link (e.g. https://www.youtube.com/@YourChannel).",
+        channelNameLabel: "Channel Name (Optional)",
+        ytDisconnectBtn: "Disconnect",
+        autoTitle: "Daily Video Settings",
+        autoOn: "Auto-Daily: ON",
+        autoOff: "Auto-Daily: OFF",
+        modeLabel: "Channel Niche / Category",
+        customTopicLabel: "Describe Your Custom Niche / Topic",
+        customTopicPlaceholder: "Example: Football News, Cooking Recipes, Tech Reviews, or Daily Stories",
+        langLabel: "Video Language",
+        durLabel: "Video Length",
+        voiceLabel: "Narrator Voice",
+        timeLabel: "Daily Upload Time",
+        saveScheduleBtn: "Activate Daily Auto-Upload",
+        runNowBtn: "Run Today's Video (Demo)",
+        runningBtn: "Building today's video...",
+        subCardTitle: "Your Subscription",
+        statPlanLabel: "Current Plan",
+        statScheduleLabel: "Daily Schedule",
+        planFree: "Not Subscribed",
+        schedOff: "Paused",
+        simpleNote: "Interactive Demo: Shows your exact customer flow — pay for a plan, connect YouTube once, and receive 2 automated videos every day in any of 14+ languages.",
+        managePlanBtn: "Enter / View Invite Code",
+        jobsTitle: "Uploaded Daily Videos",
+        noJobs: "No videos uploaded yet. Activate a plan, connect YouTube, and run today's demo video!",
+        statusPublished: "Published Daily",
+        viewSeo: "View SEO",
+        priceTitle: "Simple Plans — No Credits, No Tokens",
+        priceSub: "Just pay once or monthly and get automatic daily uploads directly to your YouTube channel.",
+        buyBtn: "Start This Plan",
+        popular: "Most Popular",
+        pricingNote: "Payments connect easily via Admin Invite Codes (100 users max) ($0 monthly platform fee to start).",
+        connectModalTitle: "Connect Your YouTube Channel",
+        connectModalDesc: "AutoTube AI only asks for permission to upload your daily videos. No token.json or Google Cloud required.",
+        allowBtn: "Allow",
+        cancelBtn: "Cancel",
+        buyModalTitle: "Activate Plan (Demo)",
+        confirmBuyBtn: "Activate Plan",
+        planActivatedToast: "Plan activated! You now get automatic daily uploads.",
+        connectedToast: "YouTube channel connected!",
+        disconnectedToast: "YouTube channel disconnected.",
+        needPlanToast: "Please enter your Admin invite code in Profile first.",
+        adminTitle: "Invite-Only Access Control (Max 100 People)",
+        adminSub: "Invite up to 100 people you choose with single-use codes. Turn off or remove any user anytime.",
+        adminSlotLabel: "Active Free Slots Used",
+        adminRemainFmt: "{n} left",
+        adminAddTitle: "Add Free User",
+        adminNameLbl: "Name or Email *",
+        adminYtLbl: "YouTube Channel Link *",
+        adminVideosLbl: "Daily Videos",
+        adminAddBtn: "+ Grant Free Access",
+        adminListTitle: "Free Users List",
+        adminEmpty: "No invited users added yet. You can invite up to 100 people.",
+        adminActive: "Active",
+        adminPaused: "Turned Off",
+        adminPauseBtn: "Turn Off",
+        adminEnableBtn: "Turn On",
+        adminRemoveBtn: "Remove",
+        adminFullErr: "All 100 invite slots are currently active. Turn off or remove someone first.",
+        adminInputErr: "Please enter a name/email and a valid YouTube channel link.",
+        adminNote: "Demo preview: saved locally in this browser. When connected to your Supabase + FastAPI backend, this exact toggle will pause or allow real uploads instantly.",
+        needYtToast: "Please connect your YouTube channel first.",
+        savedScheduleToast: "Daily auto-upload saved and turned ON!",
+        createdToast: "Today's daily video has been uploaded!",
+        seoTitle: "Generated YouTube SEO",
+        copyBtn: "Copy",
+        copiedToast: "Copied!",
+        stages: [
+          "1/5: Picking today's fresh niche topic...",
+          "2/5: Gemini is writing the script...",
+          "3/5: Piper is generating voiceover...",
+          "4/5: Rendering 1080p video + subtitles...",
+          "5/5: Uploading to your YouTube channel..."
+        ]
+      },
+      so: {
+        nav: { home: "Bogga Hore", dashboard: "Dashboard", pricing: "Qiimaha", admin: "Admin" },
+        navCta: "Geli Invite Code",
+        planInactive: "Qorshe ma jiro",
+        planActive: "Shaqaynaya • 2/Maalin",
+        heroBadge: "Credits La'aan • Token La'aan • 2 Muuqaal Maalin Kasta",
+        heroTitle: "Hal mar bixi bishii. Maalin kasta 2 muuqaal ayaa YouTube-kaaga lagu soo dhigayaa.",
+        heroSubtitle: "Ku xir kanaalkaaga YouTube hal guji. AutoTube AI wuxuu iskiis u doortaa mawduuc cusub, wuxuu dhisaa muuqaalka 1080p ah, wuxuuna maalin kasta ugu soo dhigaa kanaalkaaga.",
+        heroStart: "Fur Studio-ga",
+        heroYt: "Connect YouTube",
+        payBanner: "YouTube-kaagu wuu ku xirmay! Hadda hoos ka bixi lacagta si 2 muuqaal maalin kasta laguugu soo dhigo.",
+        heroPricing: "Eeg Qorshooyinka",
+        howTitle: "Sida uu u Shaqeeyo (Hal Mar Deji)",
+        howSteps: [
+          { icon: "&#128179;", t: "1. Dooro Qorshe", d: "Lacagta uun bixi — ma jiro wax credits ah, API key ah, ama token ah." },
+          { icon: "&#9654;", t: "2. Ku xir YouTube", d: "Hal mar guji Connect YouTube, kadibna dooro luuqadda, dhererka, iyo saacadda." },
+          { icon: "&#8679;", t: "3. Maalin Kasta Isagaa Soo Dhiga", d: "Maalin kasta saacadda aad dooratay, muuqaal cusub oo 1080p ah ayaa toos ugu soo dhacaya kanaalkaaga." }
+        ],
+        demoTag: "Otomaatig Buuxa",
+        demoTitle: "Hal dejin &rarr; 60 muuqaal bishii (nooc kasta)",
+        demoDesc: "Wax edit ah ama token.json ah ma jiraan. Gemini AI, Piper Voice, iyo FFmpeg ayaa si otomaatig ah maalin kasta u shaqaynaya.",
+        features: [
+          { icon: "&#128197;", t: "2 Muuqaal Maalin Kasta", d: "Kobci kanaalkaaga adigoo maalin kasta 2 muuqaal soo dhigaya." },
+          { icon: "&#128274;", t: "Fudud oo Nadiif ah", d: "Macaamiishu waligood ma arkaan API key ama token.json." },
+          { icon: "&#127760;", t: "14+ Luuqadood", d: "English, Soomaali, Carabi, Spanish, French, Turkish, Swahili iwm." },
+          { icon: "&#128196;", t: "SEO Diyaar ah", d: "Title, description, hashtags, iyo tags oo otomaatig ah." }
+        ],
+        dashTitle: "Studio-ga Maalinlaha ah",
+        dashSub: "Ku xir kanaalkaaga hal mar oo u daa AutoTube AI inuu maalin kasta 2 muuqaal soo dhigo.",
+        ytConnected: "YouTube: Waa ku xiran yahay",
+        ytDisconnected: "YouTube: Kuma xirna",
+        ytConnectBtn: "Connect YouTube",
+        ytDisconnectBtn: "Ka jar",
+        autoTitle: "Dejinta Muuqaalka Maalinlaha ah",
+        autoOn: "Auto-Daily: SHIDAN",
+        autoOff: "Auto-Daily: DAMSAN",
+        modeLabel: "Nooca Muuqaalka / Niche-ka",
+        customTopicLabel: "Mawduucaaga / Taxanahaaga",
+        customTopicPlaceholder: "Tusaale: Kubadda Cagta, Cunto-karin, Teknoolajiyad, ama Sheekooyin",
+        langLabel: "Luuqadda Muuqaalka",
+        durLabel: "Dhererka Muuqaalka",
+        voiceLabel: "Codka",
+        timeLabel: "Saacadda Upload-ka",
+        saveScheduleBtn: "Shid Upload-ka Maalinlaha ah",
+        runNowBtn: "Tijaabi Muuqaalka Maanta",
+        runningBtn: "Waa la dhisayaa...",
+        subCardTitle: "Qorshahaaga",
+        statPlanLabel: "Qorshaha Hadda",
+        statScheduleLabel: "Jadwalka Maalinlaha",
+        planFree: "Ma shidna",
+        schedOff: "Damsan",
+        simpleNote: "Tusaale shaqaynaya (Demo): Wuxuu ku tusayaa habka saxda ah — qofku lacagta uun buu bixiyaa, YouTube-kiisa ayuu hal mar ku xiraa, maalin kastana 2 muuqaal ayaa loogu soo dhigaa.",
+        managePlanBtn: "Geli / Eeg Invite Code",
+        jobsTitle: "Muuqaalladii la Soo Dhigay",
+        noJobs: "Weli muuqaal ma jiro. Shid qorshe, ku xir YouTube, kadibna tijaabi muuqaalka maanta!",
+        statusPublished: "Maalinle la soo dhigay",
+        viewSeo: "Eeg SEO",
+        priceTitle: "Qiimo Fudud — Credits & Token La'aan",
+        priceSub: "Hal mar ama bil kasta bixi, maalin kastana 2 muuqaal ayaa toos ugu soo dhacaya YouTube-kaaga.",
+        buyBtn: "Bilow Qorshahan",
+        popular: "Ugu Caan san",
+        pricingNote: "Lacag-bixinta dhabta ah waxaa lagu xirayaa Invite Codes-ka Admin-ka (100 qof max) ($0 kharash bileed bilowga).",
+        connectModalTitle: "Ku xir Kanaalkaaga YouTube",
+        connectModalDesc: "AutoTube AI wuxuu kaliya ku weydiinayaa oggolaanshaha upload-ka. Uma baahnid token.json ama Google Cloud.",
+        allowBtn: "Oggolow (Allow)",
+        cancelBtn: "Jooji",
+        buyModalTitle: "Shid Qorshaha (Demo)",
+        confirmBuyBtn: "Xaqiiji & Shid",
+        planActivatedToast: "Qorshaha waa la shiday! Hadda maalin kasta 2 muuqaal ayaa kuu soo dhacaya.",
+        connectedToast: "Kanaalkaaga YouTube si guul ah ayuu ugu xirmay!",
+        disconnectedToast: "Kanaalka YouTube waa laga jaray.",
+        needPlanToast: "Fadlan marka hore geli Invite Code-kaaga qaybta Profile-ka.",
+        adminTitle: "Maamulka 100 Qof ee Invite-Only",
+        adminSub: "Invite u dir ilaa 100 qof oo aad doorato. Waqtigaad doontid ayaad ka xiri kartaa ama dib u furi kartaa.",
+        adminSlotLabel: "Boosaska Bilaashka ah ee Shaqaynaya",
+        adminRemainFmt: "{n} ayaa haray",
+        adminAddTitle: "Ku Dar Qof Bilaash ah",
+        adminNameLbl: "Magaca ama Email-ka *",
+        adminYtLbl: "Link-ga YouTube-ka *",
+        adminVideosLbl: "Muuqaallada Maalintii",
+        adminAddBtn: "+ U Ogolow Bilaash",
+        adminListTitle: "Liiska Dadka Bilaashka ah",
+        adminEmpty: "Weli cidna laguma darin. Waxaad invite u diri kartaa ilaa 100 qof.",
+        adminActive: "Shaqaynaya",
+        adminPaused: "Waa La Xiray",
+        adminPauseBtn: "Ka Xir",
+        adminEnableBtn: "Dib U Fur",
+        adminRemoveBtn: "Ka Saar",
+        adminFullErr: "Dhammaan 100-ka boos way buuxaan. Marka hore qof ka xir ama ka saar.",
+        adminInputErr: "Fadlan geli magac/email iyo link sax ah oo YouTube ah.",
+        adminNote: "Tijaabo browser-ka gudihiisa ah: hadda wuxuu ku kaydsamayaa browser-kan. Marka lagu xiro Supabase + FastAPI, badhankan toos ayuu u xirayaa ama u furayaa soo-dhigista dhabta ah.",
+        needYtToast: "Fadlan marka hore ku xir kanaalkaaga YouTube.",
+        savedScheduleToast: "Upload-ka maalinlaha ah waa la kaydiyey oo waa SHIDAN yahay!",
+        createdToast: "Muuqaalkii maanta waa la soo dhigay!",
+        seoTitle: "Macluumaadka SEO ee YouTube",
+        copyBtn: "Koobiye",
+        copiedToast: "Waa la koobiyey!",
+        stages: [
+          "1/5: Wuxuu dooranayaa mawduuc cusub oo maanta ah...",
+          "2/5: Gemini wuxuu qorayaa script-ka...",
+          "3/5: Piper wuxuu samaynayaa codka...",
+          "4/5: Render-ka 1080p iyo subtitles-ka ayaa socda...",
+          "5/5: Wuxuu ku soo dhigayaa kanaalkaaga YouTube..."
+        ]
+      },
+      ar: {
+        nav: { home: "الرئيسية", dashboard: "لوحة التحكم", pricing: "الأسعار", admin: "الإدارة" },
+        navCta: "أدخل كود الدعوة",
+        planInactive: "لا توجد خطة نشطة",
+        planActive: "نشط • 2/يوم",
+        heroBadge: "بدون رصيد • بدون توكن • 2 فيديو يومياً",
+        heroTitle: "ادفع مرة شهرياً. احصل على 2 فيديو يوتيوب يومياً — أي مجال.",
+        heroSubtitle: "اربط قناتك بنقرة واحدة. يختار AutoTube AI موضوعاً جديداً، وينشئ الفيديو بجودة 1080p، ويرفعه تلقائياً لقناتك كل يوم.",
+        heroStart: "افتح الاستوديو",
+        heroYt: "ربط يوتيوب",
+        payBanner: "تم ربط يوتيوب بنجاح! ادفع الآن بالأسفل لبدء الرفع اليومي التلقائي (2 فيديو/يوم).",
+        heroPricing: "عرض الخطط",
+        howTitle: "كيف يعمل (إعداد مرة واحدة فقط)",
+        howSteps: [
+          { icon: "&#128179;", t: "1. اختر خطتك", d: "ادفع فقط مقابل الخطة — بدون نقاط معقدة أو مفاتيح API." },
+          { icon: "&#9654;", t: "2. اربط يوتيوب", d: "انقر على ربط يوتيوب مرة واحدة واختر اللغة والمدة ووقت النشر." },
+          { icon: "&#8679;", t: "3. نشر يومي تلقائي", d: "كل يوم في الوقت الذي تختاره، يتم رفع فيديو جديد 1080p تلقائياً لقناتك." }
+        ],
+        demoTag: "أتمتة كاملة",
+        demoTitle: "إعداد واحد &rarr; 60 فيديو شهرياً في أي مجال",
+        demoDesc: "بدون مونتاج أو ملفات token.json. يعمل الذكاء الاصطناعي والصوت والريندر تلقائياً كل يوم.",
+        features: [
+          { icon: "&#128197;", t: "2 فيديو يومياً", d: "ضاعف نمو قناتك برفع تلقائي يومي." },
+          { icon: "&#128274;", t: "بدون إعداد تقني", d: "لا حاجة لمفاتيح API أو ملفات token.json." },
+          { icon: "&#127760;", t: "14+ لغة", d: "العربية والإنجليزية والصومالية والإسبانية والفرنسية والمزيد." },
+          { icon: "&#128196;", t: "SEO جاهز", d: "عنوان ووصف وهاشتاغات تلقائية." }
+        ],
+        dashTitle: "استوديو النشر التلقائي",
+        dashSub: "اربط قناتك مرة واحدة ودع AutoTube AI ينشر 2 فيديو يومياً.",
+        ytConnected: "يوتيوب: متصل",
+        ytDisconnected: "يوتيوب: غير متصل",
+        ytConnectBtn: "ربط يوتيوب",
+        ytLinkLabel: "رابط قناة يوتيوب *",
+        ytLinkPlaceholder: "https://www.youtube.com/@YourChannel",
+        ytLinkError: "يرجى إدخال رابط قناة يوتيوب صحيح (مثال: https://www.youtube.com/@YourChannel).",
+        channelNameLabel: "اسم القناة (اختياري)",
+        ytDisconnectBtn: "فصل",
+        autoTitle: "إعدادات الفيديو اليومي",
+        autoOn: "النشر اليومي: مفعل",
+        autoOff: "النشر اليومي: متوقف",
+        modeLabel: "مجال القناة / التصنيف",
+        customTopicLabel: "وصف مجالك المخصص",
+        customTopicPlaceholder: "مثال: أخبار كرة القدم، طبخ، تقنية، أو قصص يومية",
+        langLabel: "لغة الفيديو",
+        durLabel: "مدة الفيديو",
+        voiceLabel: "الصوت",
+        timeLabel: "وقت النشر اليومي",
+        saveScheduleBtn: "تفعيل النشر اليومي",
+        runNowBtn: "تجربة فيديو اليوم",
+        runningBtn: "جارٍ إنشاء الفيديو...",
+        subCardTitle: "اشتراكك",
+        statPlanLabel: "الخطة الحالية",
+        statScheduleLabel: "الجدول اليومي",
+        planFree: "غير مشترك",
+        schedOff: "متوقف",
+        simpleNote: "نسخة تجريبية: توضح تجربة العميل الكاملة — اشتراك واحد، ربط يوتيوب مرة واحدة، ثم 2 فيديو يومياً تلقائياً.",
+        managePlanBtn: "إدخال / عرض كود الدعوة",
+        jobsTitle: "الفيديوهات اليومية المنشورة",
+        noJobs: "لا توجد فيديوهات بعد. فعّل خطة واربط يوتيوب وجرّب فيديو اليوم!",
+        statusPublished: "تم النشر اليومي",
+        viewSeo: "عرض SEO",
+        priceTitle: "خطط بسيطة — بدون نقاط أو توكن",
+        priceSub: "ادفع مرة أو شهرياً واحصل على نشر تلقائي يومي مباشرة في قناتك.",
+        buyBtn: "ابدأ هذه الخطة",
+        popular: "الأكثر شعبية",
+        pricingNote: "يتم ربط الدفع بسهولة عبر أكواد دعوة الإدارة (100 مستخدم كحد أقصى).",
+        connectModalTitle: "ربط قناة يوتيوب",
+        connectModalDesc: "يطلب AutoTube AI صلاحية رفع الفيديوهات فقط. لا تحتاج إلى token.json.",
+        allowBtn: "سماح (Allow)",
+        cancelBtn: "إلغاء",
+        buyModalTitle: "تفعيل الخطة (تجريبي)",
+        confirmBuyBtn: "تأكيد التفعيل",
+        planActivatedToast: "تم تفعيل الخطة! ستحصل الآن على 2 فيديو يومياً تلقائياً.",
+        connectedToast: "تم ربط قناة يوتيوب بنجاح!",
+        disconnectedToast: "تم فصل قناة يوتيوب.",
+        needPlanToast: "يرجى إدخال كود الدعوة من الإدارة في حسابك أولاً.",
+        adminTitle: "إدارة الدعوات الخاصة (حد أقصى 100 شخص)",
+        adminSub: "أرسل دعوات لـ 100 شخص كحد أقصى. يمكنك الإيقاف أو الحذف في أي وقت.",
+        adminSlotLabel: "المقاعد المجانية النشطة",
+        adminRemainFmt: "متبقي {n}",
+        adminAddTitle: "إضافة مستخدم مجاني",
+        adminNameLbl: "الاسم أو البريد الإلكتروني *",
+        adminYtLbl: "رابط قناة يوتيوب *",
+        adminVideosLbl: "الفيديوهات اليومية",
+        adminAddBtn: "+ منح وصول مجاني",
+        adminListTitle: "قائمة المستخدمين المجانيين",
+        adminEmpty: "لا يوجد مدعوون بعد. يمكنك دعوة حتى 100 شخص.",
+        adminActive: "نشط",
+        adminPaused: "موقوف",
+        adminPauseBtn: "إيقاف",
+        adminEnableBtn: "تفعيل",
+        adminRemoveBtn: "حذف",
+        adminFullErr: "جميع مقاعد الدعوة الـ 100 نشطة حالياً. أوقف أو احذف شخصاً أولاً.",
+        adminInputErr: "يرجى إدخال الاسم/البريد ورابط قناة يوتيوب صحيح.",
+        adminNote: "معاينة تجريبية محفوظة محلياً في المتصفح. عند الربط بـ Supabase و FastAPI سيتحكم هذا الزر في الرفع الحقيقي مباشرة.",
+        needYtToast: "يرجى ربط قناة يوتيوب أولاً.",
+        savedScheduleToast: "تم حفظ وتفعيل النشر اليومي!",
+        createdToast: "تم نشر فيديو اليوم بنجاح!",
+        seoTitle: "بيانات SEO ليوتيوب",
+        copyBtn: "نسخ",
+        copiedToast: "تم النسخ!",
+        stages: [
+          "1/5: اختيار موضوع جديد لليوم...",
+          "2/5: كتابة السكربت عبر Gemini...",
+          "3/5: إنشاء الصوت عبر Piper...",
+          "4/5: تصميم الفيديو 1080p والترجمة...",
+          "5/5: الرفع إلى قناة يوتيوب..."
+        ]
+      },
+      es: {
+        nav: { home: "Inicio", dashboard: "Panel", pricing: "Precios", admin: "Admin" },
+        navCta: "Ingresar Código",
+        planInactive: "Sin Plan Activo",
+        planActive: "Activo • 2/Día",
+        heroBadge: "Sin Créditos • Sin Tokens • 2 Videos al Día",
+        heroTitle: "Paga una vez al mes. Recibe 2 videos de YouTube cada día — cualquier nicho.",
+        heroSubtitle: "Conecta tu canal de YouTube con un clic. AutoTube AI elige un tema nuevo, crea el video en 1080p y lo sube automáticamente cada día.",
+        heroStart: "Abrir Estudio",
+        heroYt: "Conectar YouTube",
+        payBanner: "¡YouTube conectado! Ahora paga abajo para iniciar tus 2 subidas diarias.",
+        heroPricing: "Ver Planes",
+        howTitle: "Cómo Funciona (Configúralo una vez)",
+        howSteps: [
+          { icon: "&#128179;", t: "1. Elige tu Plan", d: "Solo paga tu plan — sin créditos confusos, API keys ni tokens." },
+          { icon: "&#9654;", t: "2. Conecta YouTube", d: "Haz clic en Conectar YouTube una vez y elige idioma, duración y hora." },
+          { icon: "&#8679;", t: "3. Subida Diaria Automática", d: "Cada día a la hora elegida, un nuevo video 1080p se publica en tu canal." }
+        ],
+        demoTag: "100% Automatizado",
+        demoTitle: "Una configuración &rarr; 60 videos al mes",
+        demoDesc: "Sin edición ni archivos token.json. Gemini AI, Piper Voice y FFmpeg trabajan automáticamente cada día.",
+        features: [
+          { icon: "&#128197;", t: "2 Videos Cada Día", d: "Haz crecer tu canal con subidas diarias automáticas." },
+          { icon: "&#128274;", t: "Cero Configuración", d: "Los clientes nunca ven API keys ni token.json." },
+          { icon: "&#127760;", t: "14+ Idiomas", d: "Inglés, español, somalí, árabe, francés y más." },
+          { icon: "&#128196;", t: "SEO Listo", d: "Título, descripción, hashtags y etiquetas automáticas." }
+        ],
+        dashTitle: "Estudio Diario Auto-Pilot",
+        dashSub: "Conecta tu canal una vez y deja que AutoTube AI suba 2 videos al día.",
+        ytConnected: "YouTube: Conectado",
+        ytDisconnected: "YouTube: No Conectado",
+        ytConnectBtn: "Conectar YouTube",
+        ytLinkLabel: "Enlace del canal de YouTube *",
+        ytLinkPlaceholder: "https://www.youtube.com/@TuCanal",
+        ytLinkError: "Ingresa un enlace válido de canal de YouTube (ej. https://www.youtube.com/@TuCanal).",
+        channelNameLabel: "Nombre del canal (Opcional)",
+        ytDisconnectBtn: "Desconectar",
+        autoTitle: "Configuración de Videos Diarios",
+        autoOn: "Auto-Diario: ON",
+        autoOff: "Auto-Diario: OFF",
+        modeLabel: "Nicho / Categoría del Canal",
+        customTopicLabel: "Describe tu Nicho Personalizado",
+        customTopicPlaceholder: "Ejemplo: Fútbol, Recetas, Tecnología o Historias",
+        langLabel: "Idioma del Video",
+        durLabel: "Duración",
+        voiceLabel: "Voz",
+        timeLabel: "Hora de Subida Diaria",
+        saveScheduleBtn: "Activar Subida Diaria",
+        runNowBtn: "Probar Video de Hoy",
+        runningBtn: "Creando video...",
+        subCardTitle: "Tu Suscripción",
+        statPlanLabel: "Plan Actual",
+        statScheduleLabel: "Horario Diario",
+        planFree: "Sin Suscripción",
+        schedOff: "Pausado",
+        simpleNote: "Demo interactiva: muestra el flujo exacto — paga un plan, conecta YouTube y recibe 2 videos diarios automáticos.",
+        managePlanBtn: "Ingresar / Ver Código",
+        jobsTitle: "Videos Diarios Publicados",
+        noJobs: "Aún no hay videos. ¡Activa un plan, conecta YouTube y prueba hoy!",
+        statusPublished: "Publicado Diario",
+        viewSeo: "Ver SEO",
+        priceTitle: "Planes Simples — Sin Créditos ni Tokens",
+        priceSub: "Paga una vez o mensual y recibe subidas diarias automáticas en tu canal.",
+        buyBtn: "Empezar Plan",
+        popular: "Más Popular",
+        pricingNote: "Pagos integrables fácilmente con Códigos de invitación del Admin (máx. 100 usuarios).",
+        connectModalTitle: "Conecta tu Canal de YouTube",
+        connectModalDesc: "AutoTube AI solo solicita permiso para subir videos. No necesitas token.json.",
+        allowBtn: "Permitir",
+        cancelBtn: "Cancelar",
+        buyModalTitle: "Activar Plan (Demo)",
+        confirmBuyBtn: "Confirmar",
+        planActivatedToast: "¡Plan activado! Ahora recibes 2 videos diarios automáticos.",
+        connectedToast: "¡Canal de YouTube conectado!",
+        disconnectedToast: "Canal de YouTube desconectado.",
+        needPlanToast: "Ingresa tu código de invitación del Admin en Perfil primero.",
+        adminTitle: "Control de Invitaciones (Máx. 100 Personas)",
+        adminSub: "Invita hasta 100 personas con códigos de un solo uso. Apaga o elimina a cualquiera cuando quieras.",
+        adminSlotLabel: "Espacios Gratis Activos",
+        adminRemainFmt: "quedan {n}",
+        adminAddTitle: "Agregar Usuario Gratis",
+        adminNameLbl: "Nombre o Email *",
+        adminYtLbl: "Enlace del canal de YouTube *",
+        adminVideosLbl: "Videos diarios",
+        adminAddBtn: "+ Dar Acceso Gratis",
+        adminListTitle: "Lista de Usuarios Gratis",
+        adminEmpty: "Aún no hay invitados. Puedes invitar hasta 100 personas.",
+        adminActive: "Activo",
+        adminPaused: "Apagado",
+        adminPauseBtn: "Apagar",
+        adminEnableBtn: "Activar",
+        adminRemoveBtn: "Eliminar",
+        adminFullErr: "Los 100 espacios de invitación están ocupados. Apaga o elimina a alguien primero.",
+        adminInputErr: "Ingresa un nombre/email y un enlace de YouTube válido.",
+        adminNote: "Vista previa guardada en este navegador. Al conectar Supabase + FastAPI, este botón controlará las subidas reales.",
+        needYtToast: "Primero conecta tu canal de YouTube.",
+        savedScheduleToast: "¡Subida diaria guardada y activada!",
+        createdToast: "¡El video de hoy se ha subido!",
+        seoTitle: "SEO Generado para YouTube",
+        copyBtn: "Copiar",
+        copiedToast: "¡Copiado!",
+        stages: [
+          "1/5: Eligiendo tema nuevo de hoy...",
+          "2/5: Gemini escribiendo el guion...",
+          "3/5: Piper generando la voz...",
+          "4/5: Renderizando video 1080p...",
+          "5/5: Subiendo a tu canal de YouTube..."
+        ]
+      },
+      fr: {
+        nav: { home: "Accueil", dashboard: "Tableau", pricing: "Tarifs", admin: "Admin" },
+        navCta: "Entrer le Code",
+        planInactive: "Aucun Plan Actif",
+        planActive: "Actif • 2/Jour",
+        heroBadge: "Sans Crédits • Sans Tokens • 2 Vidéos/Jour",
+        heroTitle: "Payez une fois par mois. Recevez 2 vidéos YouTube par jour — tout sujet.",
+        heroSubtitle: "Connectez votre chaîne YouTube en un clic. AutoTube AI choisit un sujet, crée la vidéo 1080p et la publie chaque jour.",
+        heroStart: "Ouvrir le Studio",
+        heroYt: "Connecter YouTube",
+        payBanner: "YouTube connecté ! Payez ci-dessous pour lancer vos 2 publications quotidiennes.",
+        heroPricing: "Voir les Plans",
+        howTitle: "Comment ça marche (1 seule configuration)",
+        howSteps: [
+          { icon: "&#128179;", t: "1. Choisissez un Plan", d: "Payez simplement votre plan — sans crédits, clés API ni tokens." },
+          { icon: "&#9654;", t: "2. Connectez YouTube", d: "Cliquez sur Connecter YouTube et choisissez langue, durée et heure." },
+          { icon: "&#8679;", t: "3. Publication Quotidienne", d: "Chaque jour à l'heure choisie, une nouvelle vidéo 1080p est publiée." }
+        ],
+        demoTag: "100% Automatisé",
+        demoTitle: "Une configuration &rarr; 60 vidéos par mois",
+        demoDesc: "Aucun montage ni fichier token.json. Gemini AI, Piper Voice et FFmpeg fonctionnent automatiquement chaque jour.",
+        features: [
+          { icon: "&#128197;", t: "2 Vidéos par Jour", d: "Développez votre chaîne avec 2 publications quotidiennes." },
+          { icon: "&#128274;", t: "Zéro Configuration", d: "Aucun token.json ni clé API pour vos clients." },
+          { icon: "&#127760;", t: "14+ Langues", d: "Anglais, français, somali, arabe, espagnol et plus." },
+          { icon: "&#128196;", t: "SEO Prêt", d: "Titre, description, hashtags et tags automatiques." }
+        ],
+        dashTitle: "Studio Quotidien Auto-Pilot",
+        dashSub: "Connectez votre chaîne une fois et laissez AutoTube AI publier 2 vidéos par jour.",
+        ytConnected: "YouTube : Connecté",
+        ytDisconnected: "YouTube : Non Connecté",
+        ytConnectBtn: "Connecter YouTube",
+        ytLinkLabel: "Lien de la chaîne YouTube *",
+        ytLinkPlaceholder: "https://www.youtube.com/@VotreChaine",
+        ytLinkError: "Veuillez saisir un lien de chaîne YouTube valide (ex. https://www.youtube.com/@VotreChaine).",
+        channelNameLabel: "Nom de la chaîne (Optionnel)",
+        ytDisconnectBtn: "Déconnecter",
+        autoTitle: "Paramètres Quotidiens",
+        autoOn: "Auto-Quotidien : ON",
+        autoOff: "Auto-Quotidien : OFF",
+        modeLabel: "Thème / Catégorie de la Chaîne",
+        customTopicLabel: "Décrivez Votre Thème",
+        customTopicPlaceholder: "Exemple : Football, Cuisine, Tech ou Histoires",
+        langLabel: "Langue de la Vidéo",
+        durLabel: "Durée",
+        voiceLabel: "Voix",
+        timeLabel: "Heure de Publication",
+        saveScheduleBtn: "Activer l'Auto-Publication",
+        runNowBtn: "Tester la Vidéo du Jour",
+        runningBtn: "Création en cours...",
+        subCardTitle: "Votre Abonnement",
+        statPlanLabel: "Plan Actuel",
+        statScheduleLabel: "Horaire Quotidien",
+        planFree: "Non Abonné",
+        schedOff: "En Pause",
+        simpleNote: "Démo interactive : montre le parcours client exact — choisissez un plan, connectez YouTube et recevez 2 vidéos/jour.",
+        managePlanBtn: "Entrer / Voir le Code",
+        jobsTitle: "Vidéos Quotidiennes Publiées",
+        noJobs: "Aucune vidéo pour l'instant. Activez un plan, connectez YouTube et lancez une démo !",
+        statusPublished: "Publiée",
+        viewSeo: "Voir SEO",
+        priceTitle: "Plans Simples — Sans Crédits ni Tokens",
+        priceSub: "Payez une fois ou par mois et recevez des publications quotidiennes automatiques.",
+        buyBtn: "Choisir ce Plan",
+        popular: "Populaire",
+        pricingNote: "Paiements connectables via Codes d'invitation Admin (100 utilisateurs max).",
+        connectModalTitle: "Connecter Votre Chaîne YouTube",
+        connectModalDesc: "AutoTube AI demande uniquement l'autorisation d'importer vos vidéos.",
+        allowBtn: "Autoriser",
+        cancelBtn: "Annuler",
+        buyModalTitle: "Activer le Plan (Démo)",
+        confirmBuyBtn: "Confirmer",
+        planActivatedToast: "Plan activé ! Vous recevez désormais 2 vidéos par jour.",
+        connectedToast: "Chaîne YouTube connectée !",
+        disconnectedToast: "Chaîne YouTube déconnectée.",
+        needPlanToast: "Entrez d'abord votre code d'invitation dans Profil.",
+        adminTitle: "Contrôle des Invitations (Max 100 Personnes)",
+        adminSub: "Invitez jusqu'à 100 personnes avec des codes uniques. Désactivez ou retirez qui vous voulez à tout moment.",
+        adminSlotLabel: "Places Gratuites Actives",
+        adminRemainFmt: "{n} restantes",
+        adminAddTitle: "Ajouter un Utilisateur Gratuit",
+        adminNameLbl: "Nom ou Email *",
+        adminYtLbl: "Lien de la chaîne YouTube *",
+        adminVideosLbl: "Vidéos par jour",
+        adminAddBtn: "+ Donner Accès Gratuit",
+        adminListTitle: "Liste des Utilisateurs Gratuits",
+        adminEmpty: "Aucun invité pour le moment. Vous pouvez inviter jusqu'à 100 personnes.",
+        adminActive: "Actif",
+        adminPaused: "Désactivé",
+        adminPauseBtn: "Couper",
+        adminEnableBtn: "Activer",
+        adminRemoveBtn: "Supprimer",
+        adminFullErr: "Les 100 places d'invitation sont actives. Coupez ou supprimez quelqu'un d'abord.",
+        adminInputErr: "Veuillez saisir un nom/email et un lien YouTube valide.",
+        adminNote: "Aperçu local sauvegardé dans ce navigateur. Avec Supabase + FastAPI, ce bouton contrôlera les vrais uploads.",
+        needYtToast: "Veuillez d'abord connecter YouTube.",
+        savedScheduleToast: "Publication quotidienne activée !",
+        createdToast: "La vidéo du jour est publiée !",
+        seoTitle: "SEO YouTube Généré",
+        copyBtn: "Copier",
+        copiedToast: "Copié !",
+        stages: [
+          "1/5 : Choix d'un nouveau sujet...",
+          "2/5 : Écriture du script avec Gemini...",
+          "3/5 : Création de la voix avec Piper...",
+          "4/5 : Rendu vidéo 1080p...",
+          "5/5 : Mise en ligne sur YouTube..."
+        ]
+      }
+    };
+
+    const PLANS = [
+      {
+        id: "onetime",
+        name: "10-Day Trial Pass",
+        price: "$5",
+        badge: { en: "One-Time", so: "Hal Mar", ar: "مرة واحدة", es: "Pago Único", fr: "Une Fois" },
+        features: {
+          en: ["2 automated videos every day for 10 days", "Auto-upload directly to your YouTube", "1080p HD + subtitles + full SEO", "No tokens, no API keys"],
+          so: ["2 muuqaal maalin kasta muddo 10 maalmood ah", "Toos ugu soo dhig YouTube-kaaga", "1080p HD + subtitles + SEO buuxa", "Wax token ama API key ah ma jiraan"],
+          ar: ["2 فيديو تلقائي يومياً لمدة 10 أيام", "رفع تلقائي مباشر إلى قناتك على يوتيوب", "جودة 1080p HD + ترجمة + SEO كامل", "بدون توكن أو مفاتيح API"],
+          es: ["2 videos automáticos al día por 10 días", "Subida automática directa a tu YouTube", "1080p HD + subtítulos + SEO completo", "Sin tokens ni claves API"],
+          fr: ["2 vidéos automatiques par jour pendant 10 jours", "Publication directe sur votre YouTube", "1080p HD + sous-titres + SEO complet", "Sans tokens ni clés API"]
+        }
+      },
+      {
+        id: "daily-pro",
+        name: "Daily Pro",
+        price: "$18.99/mo",
+        popular: true,
+        badge: { en: "Monthly", so: "Bil Kasta", ar: "شهري", es: "Mensual", fr: "Mensuel" },
+        features: {
+          en: ["2 automated videos every day (60/mo)", "Any niche: Tech, Finance, Sports, History & more", "14+ languages supported worldwide", "Cancel anytime, zero setup"],
+          so: ["2 muuqaal maalin kasta (60/bishii)", "Nooc kasta: Tech, Ganacsi, Ciyaaro, Taariikh iwm.", "14+ luuqadood oo adduunka ah", "Jooji waqtigii aad rabto"],
+          ar: ["2 فيديو تلقائي يومياً (60 فيديو/شهر)", "أي مجال: تقنية، مال، رياضة، تاريخ والمزيد", "يدعم أكثر من 14 لغة عالمية", "إلغاء في أي وقت بدون إعداد معقد"],
+          es: ["2 videos automáticos cada día (60/mes)", "Cualquier nicho: Tech, Finanzas, Deportes, Historia y más", "Más de 14 idiomas compatibles", "Cancela cuando quieras, sin configuración"],
+          fr: ["2 vidéos automatiques chaque jour (60/mois)", "Toutes niches : Tech, Finance, Sport, Histoire et plus", "Plus de 14 langues prises en charge", "Annulez quand vous voulez"]
+        }
+      },
+      {
+        id: "multi-channel",
+        name: "Agency Daily",
+        price: "$30/mo",
+        badge: { en: "Monthly", so: "Bil Kasta", ar: "شهري", es: "Mensual", fr: "Mensuel" },
+        features: {
+          en: ["Up to 3 YouTube channels (2 videos/day each)", "Custom niche or series per channel", "Priority fast 20-min rendering", "Cancel anytime, zero setup"],
+          so: ["Ilaa 3 kanaal YouTube ah (2 muuqaal/maalin mid walba)", "Mawduuc u gaar ah kanaal kasta", "Render degdeg ah (20 daqiiqo)", "Jooji waqtigii aad rabto"],
+          ar: ["حتى 3 قنوات يوتيوب (2 فيديو/يوم لكل قناة)", "مجال مخصص لكل قناة", "معالجة سريعة ذات أولوية (20 دقيقة)", "إلغاء في أي وقت بدون إعداد معقد"],
+          es: ["Hasta 3 canales de YouTube (2 videos/día c/u)", "Nicho o serie personalizada por canal", "Renderizado rápido prioritario (20 min)", "Cancela cuando quieras"],
+          fr: ["Jusqu'à 3 chaînes YouTube (2 vidéos/jour chacune)", "Niche personnalisée par chaîne", "Rendu rapide prioritaire (20 min)", "Annulez quand vous voulez"]
+        }
+      }
+    ];
+
+    const NICHE_TOPICS = {
+      history: ["Egypt: From Pharaohs to Modern Day", "Japan: From Samurai to Superpower", "The Rise and Fall of Rome"],
+      tech: ["5 AI Tools Changing Everything This Year", "How Smartphones Evolved in 20 Years", "Inside the Future of Robotics"],
+      finance: ["7 Money Habits That Build Long-Term Wealth", "How Global Supply Chains Actually Work", "Simple Investing Explained"],
+      motivation: ["How to Build Unbreakable Daily Discipline", "Why Small Habits Beat Big Goals", "Mastering Focus in a Distracted World"],
+      sports: ["Greatest World Cup Comebacks in History", "How Top Football Tactics Evolved", "Legendary Athletes Who Changed the Game"],
+      islam: ["Lessons from the Story of Prophet Yusuf", "Power of Daily Gratitude and Patience", "Golden Age of Islamic Science"],
+      entertainment: ["10 Amazing Facts You Probably Didn't Know", "Behind the Scenes of Viral Movies", "Biggest Tech & Pop Culture Stories"],
+      lifestyle: ["10 Easy Healthy Meals Under 15 Minutes", "Most Beautiful Hidden Places to Travel", "Simple Morning Routines That Work"]
+    };
+
+    let state = {
+      lang: "en",
+      tab: "home",
+      planName: "",
+      ytConnected: false,
+      ytChannel: "",
+      ytUrl: "",
+      ttConnected: false,
+      ttHandle: "",
+      ttUrl: "",
+      scheduleActive: false,
+      uploadTime: "12:00 UTC",
+      jobs: [],
+      freeUsers: [],
+      vipCodes: [],
+      adminPin: "2026",
+      adminUnlocked: false,
+      accounts: [],
+      currentUserEmail: "",
+      authMode: "login",
+      legalDoc: "privacy",
+      canceledAt: "",
+      deleteAfter: "",
+      generating: false
+    };
+
+    try {
+      const saved = localStorage.getItem("autotube_ai_daily_v1");
+      if (saved) {
+        const p = JSON.parse(saved);
+        if (I18N[p.lang]) state.lang = p.lang;
+        if (typeof p.planName === "string") state.planName = p.planName;
+        if (typeof p.ytConnected === "boolean") state.ytConnected = p.ytConnected;
+        if (typeof p.ytChannel === "string") state.ytChannel = p.ytChannel;
+        if (typeof p.ytUrl === "string") state.ytUrl = p.ytUrl;
+        if (typeof p.ttConnected === "boolean") state.ttConnected = p.ttConnected;
+        if (typeof p.ttHandle === "string") state.ttHandle = p.ttHandle;
+        if (typeof p.ttUrl === "string") state.ttUrl = p.ttUrl;
+        if (typeof p.scheduleActive === "boolean") state.scheduleActive = p.scheduleActive;
+        if (typeof p.uploadTime === "string") state.uploadTime = p.uploadTime;
+        if (Array.isArray(p.jobs)) state.jobs = p.jobs;
+        if (Array.isArray(p.freeUsers)) state.freeUsers = p.freeUsers;
+        if (Array.isArray(p.vipCodes)) state.vipCodes = p.vipCodes;
+        if (typeof p.adminPin === "string" && p.adminPin.length >= 4) state.adminPin = p.adminPin;
+        if (Array.isArray(p.accounts)) state.accounts = p.accounts;
+        if (typeof p.currentUserEmail === "string") state.currentUserEmail = p.currentUserEmail;
+        if (typeof p.canceledAt === "string") state.canceledAt = p.canceledAt;
+        if (typeof p.deleteAfter === "string") state.deleteAfter = p.deleteAfter;
+      }
+    } catch (e) {}
+
+    let progressTimer = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem("autotube_ai_daily_v1", JSON.stringify({
+          lang: state.lang,
+          planName: state.planName,
+          ytConnected: state.ytConnected,
+          ytChannel: state.ytChannel,
+          ytUrl: state.ytUrl,
+          ttConnected: state.ttConnected,
+          ttHandle: state.ttHandle,
+          ttUrl: state.ttUrl,
+          scheduleActive: state.scheduleActive,
+          uploadTime: state.uploadTime,
+          jobs: state.jobs,
+          freeUsers: state.freeUsers,
+          vipCodes: state.vipCodes,
+          adminPin: state.adminPin,
+          accounts: state.accounts,
+          currentUserEmail: state.currentUserEmail,
+          canceledAt: state.canceledAt,
+          deleteAfter: state.deleteAfter
+        }));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    function openModal(title, bodyHtml, actions) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = bodyHtml;
+      const actEl = document.getElementById("modalActions");
+      actEl.innerHTML = "";
+      actions.forEach(a => {
+        const b = document.createElement("button");
+        b.className = a.cls;
+        b.textContent = a.label;
+        b.addEventListener("click", a.onClick);
+        actEl.appendChild(b);
+      });
+      document.getElementById("modalOverlay").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modalOverlay").classList.add("hidden");
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(I18N[state.lang].copiedToast)).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(I18N[state.lang].copiedToast);
+    }
+
+    const TIKTOK_I18N = {
+      en: {
+        connectBtn: "Connect TikTok",
+        disconnectBtn: "Disconnect TikTok",
+        connected: "TikTok: Connected",
+        disconnected: "TikTok: Not Connected",
+        modalTitle: "Connect Your TikTok Account",
+        modalDesc: "Enter your TikTok profile link or @handle. All TikTok videos are automatically created in 3-minute max, 9:16 vertical TikTok format (1080×1920).",
+        formatNote: "TikTok Format: 3 min max • 9:16 Vertical (1080×1920)",
+        linkLabel: "TikTok Profile Link or @handle *",
+        linkPlaceholder: "https://www.tiktok.com/@YourHandle",
+        linkError: "Please enter a valid TikTok profile link or @handle (e.g. https://www.tiktok.com/@YourHandle).",
+        cancelBtn: "Cancel",
+        allowBtn: "Allow & Connect",
+        toastConnected: "TikTok connected successfully!",
+        toastDisconnected: "TikTok disconnected.",
+        viralSection: "TikTok Viral Title & Hashtags (3m • 9:16)",
+        copyViralBtn: "Copy TikTok Viral",
+        viralHookPrefix: "Wait until the end!"
+      },
+      so: {
+        connectBtn: "Connect TikTok",
+        disconnectBtn: "Ka Jar TikTok",
+        connected: "TikTok: Waa ku xiran yahay",
+        disconnected: "TikTok: Ma ku xirna",
+        modalTitle: "Ku Xir Akoonkaaga TikTok",
+        modalDesc: "Geli link-ga TikTok-gaaga ama @magacaaga. Muuqaallada TikTok oo dhan waxay noqonayaan 3 daqiiqo keliya, qaabka TikTok ee 9:16 (1080×1920).",
+        formatNote: "Qaabka TikTok: 3 daqiiqo keliya • 9:16 (1080×1920)",
+        linkLabel: "Link-ga TikTok ama @handle *",
+        linkPlaceholder: "https://www.tiktok.com/@Magacaaga",
+        linkError: "Fadlan geli link TikTok sax ah ama @magacaaga (tusaale: https://www.tiktok.com/@Magacaaga).",
+        cancelBtn: "Jooji",
+        allowBtn: "Ogolaaw & Ku Xir",
+        toastConnected: "TikTok si guul leh ayaa lagu xiray!",
+        toastDisconnected: "TikTok waa la jaray.",
+        viralSection: "Cinwaanka Viral-ka & Hashtags-ka TikTok (3m • 9:16)",
+        copyViralBtn: "Koobi TikTok Viral",
+        viralHookPrefix: "Sug ilaa dhammaadka!"
+      },
+      ar: {
+        connectBtn: "ربط تيك توك",
+        disconnectBtn: "فصل تيك توك",
+        connected: "تيك توك: متصل",
+        disconnected: "تيك توك: غير متصل",
+        modalTitle: "ربط حساب تيك توك",
+        modalDesc: "أدخل رابط حسابك على تيك توك أو @المعرّف. جميع فيديوهات تيك توك تكون بحد أقصى 3 دقائق وبمقاس 9:16 العمودي (1080×1920).",
+        formatNote: "تنسيق تيك توك: 3 دقائق فقط • 9:16 عمودي (1080×1920)",
+        linkLabel: "رابط حساب تيك توك أو @المعرّف *",
+        linkPlaceholder: "https://www.tiktok.com/@YourHandle",
+        linkError: "يرجى إدخال رابط تيك توك صحيح أو @المعرّف.",
+        cancelBtn: "إلغاء",
+        allowBtn: "موافقة وربط",
+        toastConnected: "تم ربط تيك توك بنجاح!",
+        toastDisconnected: "تم فصل تيك توك.",
+        viralSection: "عنوان وهاشتاقات تيك توك الفيرال (3د • 9:16)",
+        copyViralBtn: "نسخ تيك توك فيرال",
+        viralHookPrefix: "انتظر حتى النهاية!"
+      },
+      es: {
+        connectBtn: "Conectar TikTok",
+        disconnectBtn: "Desconectar TikTok",
+        connected: "TikTok: Conectado",
+        disconnected: "TikTok: No Conectado",
+        modalTitle: "Conecta tu Cuenta de TikTok",
+        modalDesc: "Ingresa el enlace de tu perfil o @usuario. Todos los videos de TikTok se crean en máximo 3 minutos y formato vertical 9:16 (1080×1920).",
+        formatNote: "Formato TikTok: máx. 3 min • 9:16 Vertical (1080×1920)",
+        linkLabel: "Enlace de TikTok o @usuario *",
+        linkPlaceholder: "https://www.tiktok.com/@TuUsuario",
+        linkError: "Ingresa un enlace de TikTok válido o @usuario.",
+        cancelBtn: "Cancelar",
+        allowBtn: "Permitir y Conectar",
+        toastConnected: "¡TikTok conectado con éxito!",
+        toastDisconnected: "TikTok desconectado.",
+        viralSection: "Título y Hashtags Virales de TikTok (3m • 9:16)",
+        copyViralBtn: "Copiar Viral TikTok",
+        viralHookPrefix: "¡Espera hasta el final!"
+      },
+      fr: {
+        connectBtn: "Connecter TikTok",
+        disconnectBtn: "Déconnecter TikTok",
+        connected: "TikTok : Connecté",
+        disconnected: "TikTok : Non Connecté",
+        modalTitle: "Connecter votre Compte TikTok",
+        modalDesc: "Saisissez le lien de votre profil ou @pseudo. Toutes les vidéos TikTok font 3 min max au format vertical 9:16 (1080×1920).",
+        formatNote: "Format TikTok : 3 min max • 9:16 Vertical (1080×1920)",
+        linkLabel: "Lien TikTok ou @pseudo *",
+        linkPlaceholder: "https://www.tiktok.com/@VotrePseudo",
+        linkError: "Veuillez saisir un lien TikTok valide ou @pseudo.",
+        cancelBtn: "Annuler",
+        allowBtn: "Autoriser et Connecter",
+        toastConnected: "TikTok connecté avec succès !",
+        toastDisconnected: "TikTok déconnecté.",
+        viralSection: "Titre et Hashtags Viraux TikTok (3m • 9:16)",
+        copyViralBtn: "Copier Viral TikTok",
+        viralHookPrefix: "Regarde jusqu'à la fin !"
+      }
+    };
+
+    function normalizeTikTokUrl(raw) {
+      let s = (raw || "").trim();
+      if (!s) return "";
+      if (s.startsWith("@")) {
+        s = "https://www.tiktok.com/" + s;
+      } else if (!/^https?:\/\//i.test(s) && /^(www\.)?tiktok\.com\//i.test(s)) {
+        s = "https://" + s;
+      }
+      try {
+        const u = new URL(s);
+        const host = u.hostname.toLowerCase();
+        if (!(host === "tiktok.com" || host === "www.tiktok.com" || host === "m.tiktok.com")) return "";
+        if (!u.pathname || u.pathname === "/") return "";
+        return u.toString();
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function deriveTikTokHandle(urlStr) {
+      try {
+        const u = new URL(urlStr);
+        const seg = u.pathname.split("/").filter(Boolean)[0] || "@tiktok";
+        return decodeURIComponent(seg);
+      } catch (e) {
+        return "@tiktok";
+      }
+    }
+
+    const NEED_ACCOUNT_MSG = {
+      en: "Please create an account or log in first before connecting YouTube/TikTok or paying.",
+      so: "Fadlan marka hore sameyso akoon ama gal (Login) kahor inta aadan ku xirin YouTube/TikTok ama lacag bixin.",
+      ar: "يرجى إنشاء حساب أو تسجيل الدخول أولاً قبل ربط يوتيوب/تيك توك أو الدفع.",
+      es: "Crea una cuenta o inicia sesión primero antes de conectar YouTube/TikTok o pagar.",
+      fr: "Veuillez créer un compte ou vous connecter d'abord avant de lier YouTube/TikTok ou de payer."
+    };
+
+    function requireAccount() {
+      if (getCurrentUser()) return true;
+      state.authMode = "signup";
+      state.tab = "account";
+      render();
+      showToast(NEED_ACCOUNT_MSG[state.lang] || NEED_ACCOUNT_MSG.en);
+      setTimeout(() => {
+        const el = document.getElementById("signupName");
+        if (el) el.focus();
+      }, 60);
+      return false;
+    }
+
+    function handleTtConnectClick() {
+      if (!requireAccount()) return;
+      const tk = TIKTOK_I18N[state.lang] || TIKTOK_I18N.en;
+      if (state.ttConnected) {
+        state.ttConnected = false;
+        state.ttHandle = "";
+        state.ttUrl = "";
+        saveState();
+        render();
+        showToast(tk.toastDisconnected);
+        return;
+      }
+      openModal(
+        tk.modalTitle,
+        `<p style="margin-top:0;">${tk.modalDesc}</p>
+         <label class="label">${tk.linkLabel}</label>
+         <input id="ttLinkInput" type="url" placeholder="${tk.linkPlaceholder}" value="${escapeHtml(state.ttUrl)}" class="input" required />
+         <p id="ttLinkErr" class="hidden" style="color:#fda4af;font-size:12px;margin:6px 0 0;">${tk.linkError}</p>`,
+        [
+          { label: tk.cancelBtn, cls: "btn btn-secondary btn-sm", onClick: closeModal },
+          { label: tk.allowBtn, cls: "btn btn-tiktok btn-sm", onClick: () => {
+            const inputEl = document.getElementById("ttLinkInput");
+            const errEl = document.getElementById("ttLinkErr");
+            const validUrl = normalizeTikTokUrl(inputEl.value);
+            if (!validUrl) {
+              errEl.classList.remove("hidden");
+              inputEl.style.borderColor = "#fb7185";
+              inputEl.focus();
+              return;
+            }
+            errEl.classList.add("hidden");
+            state.ttConnected = true;
+            state.ttUrl = validUrl;
+            state.ttHandle = deriveTikTokHandle(validUrl);
+            saveState();
+            closeModal();
+            if (!state.planName) {
+              state.tab = "account";
+            }
+            render();
+            showToast(tk.toastConnected);
+          }}
+        ]
+      );
+      setTimeout(() => {
+        const el = document.getElementById("ttLinkInput");
+        if (el) el.focus();
+      }, 50);
+    }
+
+    function render() {
+      syncFreeVipPlan();
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+
+      ["home", "dashboard", "admin", "about", "account", "legal"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", state.tab !== v);
+      });
+
+      document.querySelectorAll(".nav-btn, .nav-btn-m").forEach(btn => {
+        const key = btn.getAttribute("data-tab");
+        btn.textContent = t.nav[key];
+        btn.classList.toggle("active", state.tab === key);
+      });
+
+      document.getElementById("navCtaBtn").textContent = t.navCta;
+      document.getElementById("langSelect").value = state.lang;
+      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+      const navChip = document.getElementById("navPlanChip");
+      navChip.textContent = state.planName ? t.planActive : t.planInactive;
+      navChip.classList.toggle("active", Boolean(state.planName));
+
+      // Home
+      document.getElementById("heroBadge").textContent = t.heroBadge;
+      document.getElementById("heroTitle").textContent = t.heroTitle;
+      document.getElementById("heroSubtitle").textContent = t.heroSubtitle;
+      document.getElementById("heroYtBtn").textContent = state.ytConnected ? `${t.ytConnected} (${state.ytChannel})` : t.heroYt;
+      document.getElementById("heroYtBtn").className = state.ytConnected ? "btn btn-secondary btn-lg" : "btn btn-red btn-lg";
+      const tk = TIKTOK_I18N[state.lang] || TIKTOK_I18N.en;
+      document.getElementById("heroTtBtn").textContent = state.ttConnected ? `${tk.connected} (${state.ttHandle})` : tk.connectBtn;
+      document.getElementById("heroTtBtn").className = state.ttConnected ? "btn btn-secondary btn-lg" : "btn btn-tiktok btn-lg";
+      document.getElementById("heroStartBtn").textContent = t.heroStart;
+      document.getElementById("howTitle").textContent = t.howTitle;
+      document.getElementById("demoTag").textContent = t.demoTag;
+      document.getElementById("demoTitle").innerHTML = t.demoTitle;
+      document.getElementById("demoDesc").textContent = t.demoDesc;
+
+      document.getElementById("howGrid").innerHTML = t.howSteps.map(s => `
+        <div class="glass">
+          <div class="icon-box">${s.icon}</div>
+          <h3 class="card-title">${s.t}</h3>
+          <p class="card-text">${s.d}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("featuresGrid").innerHTML = t.features.map(f => `
+        <div class="glass glass-sm">
+          <div style="font-size:20px;margin-bottom:8px;">${f.icon}</div>
+          <h4 class="card-title" style="font-size:14.5px;">${f.t}</h4>
+          <p class="card-text" style="font-size:12.5px;color:#94a3b8;">${f.d}</p>
+        </div>
+      `).join("");
+
+      // Dashboard
+      document.getElementById("dashTitle").textContent = t.dashTitle;
+      document.getElementById("dashSub").textContent = t.dashSub;
+      const badge = document.getElementById("ytStatusBadge");
+      badge.classList.toggle("on", state.ytConnected);
+      document.getElementById("ytStatusText").textContent = state.ytConnected ? `${t.ytConnected} (${state.ytChannel})` : t.ytDisconnected;
+      document.getElementById("ytConnectBtn").textContent = state.ytConnected ? t.ytDisconnectBtn : t.ytConnectBtn;
+      const ttBadge = document.getElementById("ttStatusBadge");
+      ttBadge.classList.toggle("on", state.ttConnected);
+      document.getElementById("ttStatusText").textContent = state.ttConnected ? `${tk.connected} (${state.ttHandle})` : tk.disconnected;
+      document.getElementById("ttConnectBtn").textContent = state.ttConnected ? tk.disconnectBtn : tk.connectBtn;
+      const ttFmtEl = document.getElementById("ttFormatNote");
+      if (ttFmtEl) ttFmtEl.textContent = tk.formatNote;
+
+      document.getElementById("autoTitle").textContent = t.autoTitle;
+      const autoBadge = document.getElementById("autoStatusBadge");
+      autoBadge.textContent = state.scheduleActive ? t.autoOn : t.autoOff;
+      autoBadge.classList.toggle("active", state.scheduleActive);
+
+      document.getElementById("modeLabel").textContent = t.modeLabel;
+      document.getElementById("customTopicLabel").textContent = t.customTopicLabel;
+      document.getElementById("customTopicInput").placeholder = t.customTopicPlaceholder;
+      document.getElementById("langLabel").textContent = t.langLabel;
+      document.getElementById("durLabel").textContent = t.durLabel;
+      document.getElementById("voiceLabel").textContent = t.voiceLabel;
+      document.getElementById("timeLabel").textContent = t.timeLabel;
+      document.getElementById("saveScheduleBtn").textContent = t.saveScheduleBtn;
+      document.getElementById("runNowBtn").textContent = state.generating ? t.runningBtn : t.runNowBtn;
+      document.getElementById("runNowBtn").disabled = state.generating;
+      document.getElementById("uploadTime").value = state.uploadTime;
+
+      document.getElementById("subCardTitle").textContent = t.subCardTitle;
+      document.getElementById("statPlanLabel").textContent = t.statPlanLabel;
+      document.getElementById("statPlanValue").textContent = state.planName || t.planFree;
+      document.getElementById("statPlanValue").style.color = state.planName ? "#6ee7b7" : "#fbbf24";
+      document.getElementById("statScheduleLabel").textContent = t.statScheduleLabel;
+      document.getElementById("statScheduleValue").textContent = state.scheduleActive ? state.uploadTime : t.schedOff;
+      document.getElementById("statScheduleValue").style.color = state.scheduleActive ? "#2dd4bf" : "#94a3b8";
+      document.getElementById("simpleNote").textContent = t.simpleNote;
+      document.getElementById("managePlanBtn").textContent = t.managePlanBtn;
+
+      document.getElementById("jobsTitle").textContent = t.jobsTitle;
+      document.getElementById("jobsCount").textContent = String(state.jobs.length);
+      const jobsList = document.getElementById("jobsList");
+      if (state.jobs.length === 0) {
+        jobsList.innerHTML = `<div class="empty-state">${t.noJobs}</div>`;
+      } else {
+        jobsList.innerHTML = state.jobs.map(j => `
+          <div class="job-row">
+            <div>
+              <div class="job-title">${j.topic}</div>
+              <div class="job-meta">${j.lang} &bull; ${j.duration} min &bull; ${j.date}</div>
+            </div>
+            <div class="job-actions">
+              <span class="job-badge">${t.statusPublished}</span>
+              <button data-seo-id="${j.id}" class="btn btn-secondary btn-sm seo-btn">${t.viewSeo}</button>
+            </div>
+          </div>
+        `).join("");
+
+        document.querySelectorAll(".seo-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const job = state.jobs.find(x => x.id === btn.getAttribute("data-seo-id"));
+            if (!job) return;
+            const tk = TIKTOK_I18N[state.lang] || TIKTOK_I18N.en;
+            const slug = (job.topic || "viral").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 16) || "viral";
+            const ttTitle = job.ttTitle || `${tk.viralHookPrefix} ${job.topic} 🔥`;
+            const ttTags = job.ttHashtags || `#${slug} #fyp #viral #foryou #trending #mustwatch`;
+            const ttPack = `${ttTitle}\n\n${ttTags}`;
+            const fullDesc = (job.seoDesc && job.seoDesc.length > 180) ? job.seoDesc : buildRichSeoDescription(job.topic, job.duration, state.ytChannel, job.lang);
+            const ytText = `Title: ${job.seoTitle}\n\nDescription:\n${fullDesc}\n\n${job.hashtags}`;
+            const bodyHtml = `
+              <div style="font-size:12px;font-weight:700;color:#5eead4;margin-bottom:6px;">YouTube SEO</div>
+              <pre>${escapeHtml(ytText)}</pre>
+              <div style="font-size:12px;font-weight:700;color:#fda4af;margin:14px 0 6px;">${escapeHtml(tk.viralSection)}</div>
+              <pre>${escapeHtml(ttPack)}</pre>
+            `;
+            openModal(t.seoTitle, bodyHtml, [
+              { label: t.copyBtn, cls: "btn btn-primary btn-sm", onClick: () => copyText(ytText) },
+              { label: tk.copyViralBtn, cls: "btn btn-tiktok btn-sm", onClick: () => copyText(ttPack) },
+              { label: t.cancelBtn, cls: "btn btn-secondary btn-sm", onClick: closeModal }
+            ]);
+          });
+        });
+      }
+
+      renderAdmin();
+      renderAbout();
+      renderLegal();
+      renderAccount();
+
+      document.querySelectorAll(".buy-plan-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!requireAccount()) return;
+          const plan = PLANS.find(x => x.id === btn.getAttribute("data-plan-id"));
+          if (!plan) return;
+          openModal(
+            t.buyModalTitle,
+            `<p style="margin-top:0;"><strong>${plan.name}</strong> — ${plan.price}</p>`,
+            [
+              { label: t.cancelBtn, cls: "btn btn-secondary btn-sm", onClick: closeModal },
+              { label: t.confirmBuyBtn, cls: "btn btn-amber btn-sm", onClick: () => {
+                state.planName = plan.name;
+                saveState();
+                closeModal();
+                state.tab = "dashboard";
+                render();
+                showToast(t.planActivatedToast);
+              }}
+            ]
+          );
+        });
+      });
+    }
+
+    const MAX_FREE_USERS = 100;
+
+    const ABOUT_CONTENT = {
+      en: {
+        btn: "About",
+        back: "← Back to Home",
+        title: "About AutoTube AI",
+        subtitle: "Built to make consistent daily YouTube publishing effortless for creators and businesses worldwide.",
+        ctaStart: "Connect YouTube",
+        ctaPrice: "Enter Invite Code",
+        meta: [
+          { k: "Launched", v: "December 2026" },
+          { k: "Created By", v: "Abdirahin Isack Abdi (Hunter JR)" },
+          { k: "Core Output", v: "2 Videos / Day • Any Niche" }
+        ],
+        sections: [
+          {
+            h: "Who Created AutoTube AI",
+            p: [
+              "AutoTube AI was created by Abdirahin Isack Abdi, widely known as Hunter JR — an independent developer and automation builder who wanted to remove the slow, expensive, and repetitive parts of running a daily YouTube channel. Instead of keeping the technology locked inside complicated scripts, Hunter JR turned a real working Python automation pipeline into a simple web platform anyone can use in minutes.",
+              "Official contact: cabdirahiin143@gmail.com"
+            ]
+          },
+          {
+            h: "When & Why It Was Launched",
+            p: [
+              "AutoTube AI officially launched in December 2026. The idea started from a simple challenge many YouTube creators face: growing a channel requires posting high-quality videos every single day, yet researching topics, writing scripts, recording voiceovers, editing footage, creating subtitles, and writing SEO titles can take hours per video.",
+              "We built AutoTube AI so a creator only has to set their preferences once. No editing software, no API keys, no credit counters, and no confusing tokens — just connect your YouTube channel link, choose a simple plan, and let the system handle the daily work."
+            ]
+          },
+          {
+            h: "What AutoTube AI Does",
+            p: [
+              "Every single day, AutoTube AI runs a complete end-to-end video creation and publishing workflow for your connected YouTube channel. It researches fresh, relevant topics in your chosen niche — whether Technology & AI, Business & Finance, Sports & Football, History, Motivation, Islam & Daily Reminders, Entertainment, Cooking, Travel, or a custom topic of your choice.",
+              "After writing the script, it generates natural voice narration in any of 14+ global languages, edits the video in crisp 1080p HD with automatic subtitles, prepares optimized SEO titles, descriptions, and hashtags, and uploads 2 ready-to-watch videos directly to your YouTube channel every day. Supported video lengths include 1-minute Shorts, 10-minute videos, and 20-minute deep dives."
+            ]
+          },
+          {
+            h: "Private Invite-Only Access (100 People Max)",
+            p: [
+              "AutoTube AI is currently private and invite-only — zero payments, zero subscriptions, and zero credit deductions. The owner issues single-use invite codes for up to 100 selected creators only.",
+              "Most importantly, you always remain the sole owner of your YouTube channel. You can pause, disconnect your channel, or cancel your subscription at any time with full control over your content."
+            ]
+          }
+        ]
+      },
+      so: {
+        btn: "About / Nagu Saabsan",
+        back: "← Ku Noqo Bogga Hore",
+        title: "Ku Saabsan AutoTube AI",
+        subtitle: "Waxaa loo dhisay in soo-saaridda muuqaallada YouTube-ka ee maalinlaha ah ay u fududaato qof kasta oo adduunka jooga.",
+        ctaStart: "Connect YouTube",
+        ctaPrice: "Geli Invite Code",
+        meta: [
+          { k: "Xilliga La Soo Saaray", v: "December 2026" },
+          { k: "Qofka Soo Saaray", v: "Abdirahin Isack Abdi (Hunter JR)" },
+          { k: "Waxa Uu Qabto", v: "2 Video / Maalin • Nooc Kasta" }
+        ],
+        sections: [
+          {
+            h: "Qofka Soo Saaray AutoTube AI",
+            p: [
+              "AutoTube AI waxaa soo saaray Abdirahin Isack Abdi, oo loo yaqaan Hunter JR — horumariye madax-bannaan oo ku takhasusay automation-ka iyo abuurista nidaamyada YouTube-ka ee is-wada. Hadafku wuxuu ahaa in qalabkii adkaa ee Python ee shaqaynayay uu u beddelo website fudud oo qof kasta oo aan aqoon u lahayn barnaamijyada uu ku isticmaali karo daqiiqado gudahood.",
+              "Email-ka rasmiga ah ee xiriirka: cabdirahiin143@gmail.com"
+            ]
+          },
+          {
+            h: "Xilliga Iyo Sababta Loo Soo Saaray",
+            p: [
+              "AutoTube AI waxaa si rasmi ah loo soo saaray bisha December 2026. Fikraddani waxay ka dhalatay caqabad weyn oo haysata dadka YouTube-ka sameeya: si kanaalku u koro waxaa loo baahan yahay muuqaallo joogto ah maalin kasta, laakiin baaritaanka mawduuca, qorista script-ka, cod-duubista, tafatirka (editing), subtitles-ka, iyo qorista SEO waxay qaataan saacado badan.",
+              "Sidaas darteed, AutoTube AI wuxuu meesha ka saaray dhammaan dhibaatooyinkaas. Ma jiraan API keys, ma jiraan token-yo wareer leh, mana jiraan credits — hal mar oo keliya ayaad gelinaysaa link-ga YouTube-kaaga oo dooranaysaa qorshe, nidaamkuna shaqada oo dhan ayuu kuu qabanayaa."
+            ]
+          },
+          {
+            h: "Waxa Uu Qabto AutoTube AI",
+            p: [
+              "Maalin kasta, AutoTube AI wuxuu si toos ah u fuliyaa geeddi-socodka oo dhan: wuxuu soo baaraa mawduucyo cusub oo ku habboon nooca kanaalkaaga — ha noqdo Teknoolojiyad & AI, Ganacsi & Maaliyad, Ciyaaro, Taariikh, Dhiirrigelin, Diin & Xusuusin, Madadaalo, Cunto, Dalxiis, ama mawduuc aad adigu gaar u dooratay.",
+              "Intaa ka dib wuxuu qoraa script-ka, wuxuu ku duubaa cod dabiici ah mid ka mid ah 14+ luuqadood oo adduunka ah, wuxuu video-ga u hagaajiyaa 1080p HD oo wata subtitles, wuxuu diyaariyaa cinwaanno SEO ah, sharaxaad, iyo hashtags, ka dibna wuxuu maalin kasta toos ugu soo dhigaa 2 video kanaalkaaga YouTube-ka. Dhererka muuqaallada waxaad ka dooran kartaa 1 daqiiqo (Shorts), 10 daqiiqo, ama 20 daqiiqo."
+            ]
+          },
+          {
+            h: "Qiimo Fudud Iyo Xukunka Kanaalkaaga",
+            p: [
+              "AutoTube AI hadda waa invite-only — wax lacag ah ama subscription ah ma jiraan. Mulkiilaha keliya ayaa u dira invite code hal mar la isticmaalo ilaa 100 qof oo la doortay."
+            ]
+          }
+        ]
+      },
+      ar: {
+        btn: "حول الموقع",
+        back: "← العودة للرئيسية",
+        title: "حول AutoTube AI",
+        subtitle: "صُمم لجعل النشر اليومي على يوتيوب سهلاً وتلقائياً للجميع حول العالم.",
+        ctaStart: "ربط يوتيوب",
+        ctaPrice: "أدخل كود الدعوة",
+        meta: [
+          { k: "تاريخ الإطلاق", v: "ديسمبر 2026" },
+          { k: "المطور والمؤسس", v: "Abdirahin Isack Abdi (Hunter JR)" },
+          { k: "المهمة الأساسية", v: "2 فيديو يومياً • أي مجال" }
+        ],
+        sections: [
+          {
+            h: "من قام بتطوير AutoTube AI",
+            p: [
+              "تم تطوير AutoTube AI بواسطة Abdirahin Isack Abdi المعروف باسم Hunter JR، وهو مطور مستقل متخصص في أتمتة يوتيوب وبناء الأنظمة الذكية. قام بتحويل خط إنتاج فيديو حقيقي يعمل بلغة Python إلى موقع ويب بسيط يمكن لأي شخص استخدامه خلال دقائق.",
+              "البريد الرسمي للتواصل: cabdirahiin143@gmail.com"
+            ]
+          },
+          {
+            h: "متى ولماذا تم إطلاقه",
+            p: [
+              "تم إطلاق AutoTube AI في ديسمبر 2026 لحل أكبر تحدٍ يواجه صناع المحتوى: الاستمرارية اليومية. بدلاً من قضاء ساعات في البحث والكتابة والتعليق الصوتي والمونتاج والترجمة وكتابة SEO، يربط العميل قناته مرة واحدة ويدع النظام يتولى كل شيء تلقائياً."
+            ]
+          },
+          {
+            h: "ماذا يقدم AutoTube AI",
+            p: [
+              "يختار النظام يومياً مواضيع جديدة في مجالك المفضل (تقنية، مال، رياضة، تاريخ، تحفيز، محتوى إسلامي، ترفيه، طبخ، سفر أو مجال مخصص)، ويكتب السكربت ويولّد صوتاً طبيعياً بأكثر من 14 لغة، ثم ينتج فيديو 1080p HD مع ترجمة وSEO كامل ويرفع 2 فيديو يومياً مباشرة لقناتك."
+            ]
+          },
+          {
+            h: "أسعار واضحة وتحكم كامل",
+            p: [
+              "المنصة حالياً بدعوة خاصة فقط — بدون أي مدفوعات أو اشتراكات. يرسل المالك أكواد دعوة لمرة واحدة لعدد أقصى 100 مستخدم فقط."
+            ]
+          }
+        ]
+      },
+      es: {
+        btn: "Acerca de",
+        back: "← Volver al inicio",
+        title: "Acerca de AutoTube AI",
+        subtitle: "Creado para hacer fácil y automática la publicación diaria en YouTube para creadores de todo el mundo.",
+        ctaStart: "Conectar YouTube",
+        ctaPrice: "Ingresar Código",
+        meta: [
+          { k: "Lanzamiento", v: "Diciembre 2026" },
+          { k: "Creador", v: "Abdirahin Isack Abdi (Hunter JR)" },
+          { k: "Resultado", v: "2 Videos / Día • Cualquier Nicho" }
+        ],
+        sections: [
+          {
+            h: "Quién creó AutoTube AI",
+            p: [
+              "AutoTube AI fue creado por Abdirahin Isack Abdi, conocido como Hunter JR — un desarrollador independiente especializado en automatización. Transformó un sistema real de Python en una plataforma web simple que cualquiera puede usar en minutos.",
+              "Contacto oficial: cabdirahiin143@gmail.com"
+            ]
+          },
+          {
+            h: "Cuándo y por qué se lanzó",
+            p: [
+              "AutoTube AI se lanzó oficialmente en diciembre de 2026 para eliminar las horas de edición, guiones, voz y SEO que exige publicar todos los días en YouTube. Sin claves API, sin tokens ni créditos confusos."
+            ]
+          },
+          {
+            h: "Qué hace AutoTube AI",
+            p: [
+              "Cada día investiga temas frescos en tu nicho (Tecnología, Finanzas, Deportes, Historia, Motivación, Islam, Entretenimiento, Cocina, Viajes o un tema personalizado), genera narración natural en más de 14 idiomas, edita en 1080p HD con subtítulos y SEO, y sube 2 videos diarios directamente a tu canal."
+            ]
+          },
+          {
+            h: "Precios simples y control total",
+            p: [
+              "AutoTube AI es privado y solo por invitación: sin pagos ni suscripciones. El propietario envía códigos de un solo uso para un máximo de 100 personas."
+            ]
+          }
+        ]
+      },
+      fr: {
+        btn: "À propos",
+        back: "← Retour à l'accueil",
+        title: "À propos d'AutoTube AI",
+        subtitle: "Conçu pour rendre la publication quotidienne sur YouTube simple et automatique partout dans le monde.",
+        ctaStart: "Connecter YouTube",
+        ctaPrice: "Entrer le Code",
+        meta: [
+          { k: "Lancement", v: "Décembre 2026" },
+          { k: "Créateur", v: "Abdirahin Isack Abdi (Hunter JR)" },
+          { k: "Résultat", v: "2 Vidéos / Jour • Toute Niche" }
+        ],
+        sections: [
+          {
+            h: "Qui a créé AutoTube AI",
+            p: [
+              "AutoTube AI a été créé par Abdirahin Isack Abdi, connu sous le nom de Hunter JR — un développeur indépendant spécialisé en automatisation. Il a transformé un pipeline Python réel en une plateforme web accessible à tous en quelques minutes.",
+              "Contact officiel : cabdirahiin143@gmail.com"
+            ]
+          },
+          {
+            h: "Quand et pourquoi il a été lancé",
+            p: [
+              "AutoTube AI a été lancé en décembre 2026 pour supprimer le travail répétitif de recherche, script, voix off, montage, sous-titres et SEO. Sans clés API, sans tokens ni crédits compliqués."
+            ]
+          },
+          {
+            h: "Ce que fait AutoTube AI",
+            p: [
+              "Chaque jour, la plateforme choisit des sujets dans votre niche (Tech, Finance, Sport, Histoire, Motivation, Islam, Divertissement, Cuisine, Voyage ou niche personnalisée), génère la voix en plus de 14 langues, monte en 1080p HD avec sous-titres et SEO, et publie 2 vidéos directement sur votre chaîne YouTube."
+            ]
+          },
+          {
+            h: "Tarifs simples et contrôle total",
+            p: [
+              "AutoTube AI est privé et sur invitation uniquement : aucun paiement ni abonnement. Le propriétaire envoie des codes à usage unique à 100 personnes maximum."
+            ]
+          }
+        ]
+      }
+    };
+
+    function getCurrentUser() {
+      if (!state.currentUserEmail) return null;
+      return state.accounts.find(a => a.email.toLowerCase() === state.currentUserEmail.toLowerCase()) || null;
+    }
+
+    const AUTH_I18N = {
+      en: {
+        navBtn: "Login / Profile",
+        welcomeTitle: "Welcome Back",
+        signupTitle: "Create Your Profile",
+        sub: "Sign in or create your AutoTube AI profile.",
+        tabLogin: "Log In",
+        tabSignup: "Create Account",
+        loginBtn: "Log In",
+        signupBtn: "Create Profile",
+        note: "Demo preview: profiles are saved locally in this browser. Live site connects to Supabase Auth.",
+        notSub: "Not Subscribed",
+        notConn: "Not Connected",
+        conn: "Connected",
+        logout: "Log Out",
+        save: "Save Profile",
+        dash: "Open Dashboard"
+      },
+      so: {
+        navBtn: "Gal / Profile",
+        welcomeTitle: "Soo Dhawoow",
+        signupTitle: "Sameyso Profile Cusub",
+        sub: "Gal ama sameyso akoonkaaga AutoTube AI.",
+        tabLogin: "Gal (Login)",
+        tabSignup: "Akoon Cusub",
+        loginBtn: "Gal (Login)",
+        signupBtn: "Sameyso Profile",
+        note: "Tijaabo browser-ka ah: profile-ka wuxuu ku kaydsamayaa browser-kan. Website-ka dhabta ah wuxuu ku xirmi doonaa Supabase Auth.",
+        notSub: "Ma shidna",
+        notConn: "Ma ku xirna",
+        conn: "Waa ku xiran yahay",
+        logout: "Ka Bax",
+        save: "Kaydi Profile-ka",
+        dash: "Fur Dashboard"
+      },
+      ar: {
+        navBtn: "دخول / الحساب",
+        welcomeTitle: "مرحباً بعودتك",
+        signupTitle: "إنشاء حساب جديد",
+        sub: "سجّل الدخول أو أنشئ ملفك الشخصي في AutoTube AI.",
+        tabLogin: "دخول",
+        tabSignup: "حساب جديد",
+        loginBtn: "تسجيل الدخول",
+        signupBtn: "إنشاء الملف",
+        note: "معاينة تجريبية: تُحفظ الملفات محلياً في هذا المتصفح. الموقع المباشر يرتبط بـ Supabase Auth.",
+        notSub: "غير مشترك",
+        notConn: "غير متصل",
+        conn: "متصل",
+        logout: "خروج",
+        save: "حفظ الملف",
+        dash: "فتح لوحة التحكم"
+      },
+      es: {
+        navBtn: "Entrar / Perfil",
+        welcomeTitle: "Bienvenido",
+        signupTitle: "Crea tu Perfil",
+        sub: "Inicia sesión o crea tu perfil de AutoTube AI.",
+        tabLogin: "Entrar",
+        tabSignup: "Crear Cuenta",
+        loginBtn: "Iniciar Sesión",
+        signupBtn: "Crear Perfil",
+        note: "Vista previa: los perfiles se guardan localmente en este navegador. En producción usa Supabase Auth.",
+        notSub: "Sin Suscripción",
+        notConn: "No Conectado",
+        conn: "Conectado",
+        logout: "Salir",
+        save: "Guardar Perfil",
+        dash: "Abrir Panel"
+      },
+      fr: {
+        navBtn: "Connexion / Profil",
+        welcomeTitle: "Bon Retour",
+        signupTitle: "Créer un Profil",
+        sub: "Connectez-vous ou créez votre profil AutoTube AI.",
+        tabLogin: "Connexion",
+        tabSignup: "Créer un Compte",
+        loginBtn: "Se Connecter",
+        signupBtn: "Créer le Profil",
+        note: "Aperçu local : les profils sont enregistrés dans ce navigateur. En ligne avec Supabase Auth.",
+        notSub: "Non Abonné",
+        notConn: "Non Connecté",
+        conn: "Connecté",
+        logout: "Déconnexion",
+        save: "Enregistrer",
+        dash: "Ouvrir Tableau"
+      }
+    };
+
+    function renderAccount() {
+      const user = getCurrentUser();
+      const navAcc = document.getElementById("navAccountBtn");
+      const a = AUTH_I18N[state.lang] || AUTH_I18N.en;
+      if (navAcc) {
+        if (user) {
+          const initial = (user.name || "U").trim().charAt(0).toUpperCase();
+          navAcc.innerHTML = `<span class="mini-avatar">${escapeHtml(initial)}</span><span>${escapeHtml(user.name.split(" ")[0])}</span>`;
+        } else {
+          navAcc.textContent = a.navBtn;
+        }
+      }
+
+      document.getElementById("authLoggedOut").classList.toggle("hidden", Boolean(user));
+      document.getElementById("authLoggedIn").classList.toggle("hidden", !user);
+      const authNoteEl = document.getElementById("authNote");
+      if (authNoteEl) authNoteEl.textContent = a.note;
+
+      if (!user) {
+        const isLogin = state.authMode !== "signup";
+        document.getElementById("authTabLogin").classList.toggle("active", isLogin);
+        document.getElementById("authTabSignup").classList.toggle("active", !isLogin);
+        document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+        document.getElementById("signupForm").classList.toggle("hidden", isLogin);
+        document.getElementById("authTitle").textContent = isLogin ? a.welcomeTitle : a.signupTitle;
+        document.getElementById("authSubtitle").textContent = a.sub;
+        document.getElementById("authTabLogin").textContent = a.tabLogin;
+        document.getElementById("authTabSignup").textContent = a.tabSignup;
+        document.getElementById("loginSubmitBtn").textContent = a.loginBtn;
+        document.getElementById("signupSubmitBtn").textContent = a.signupBtn;
+        return;
+      }
+
+      const initial = (user.name || "U").trim().charAt(0).toUpperCase();
+      document.getElementById("profileAvatar").textContent = initial;
+      document.getElementById("profileDisplayName").textContent = user.name;
+      document.getElementById("profileDisplayEmail").textContent = user.email;
+      document.getElementById("profilePlanVal").textContent = state.planName || a.notSub;
+      document.getElementById("profileYtVal").textContent = state.ytConnected ? (state.ytChannel || a.conn) : a.notConn;
+      document.getElementById("profileTtVal").textContent = state.ttConnected ? `${state.ttHandle || a.conn} • 3m (9:16)` : a.notConn;
+
+      const apr = APPROVAL_I18N[state.lang] || APPROVAL_I18N.en;
+      document.getElementById("freeCodeTitle").textContent = apr.title;
+      document.getElementById("freeCodeSub").textContent = apr.sub;
+      document.getElementById("submitFreeCodeBtn").textContent = apr.btn;
+      const myReq = state.freeUsers.find(u => u.email && user.email && u.email.toLowerCase() === user.email.toLowerCase());
+      const badgeEl = document.getElementById("freeCodeStatusBadge");
+      if (myReq) {
+        badgeEl.classList.remove("hidden");
+        if (myReq.pending) {
+          badgeEl.style.background = "rgba(245,158,11,0.16)";
+          badgeEl.style.border = "1px solid rgba(245,158,11,0.45)";
+          badgeEl.style.color = "#fcd34d";
+          badgeEl.textContent = `${apr.pendingBadge} (${apr.codeTag}: ${myReq.code || "-"})`;
+        } else if (myReq.active) {
+          badgeEl.style.background = "rgba(16,185,129,0.16)";
+          badgeEl.style.border = "1px solid rgba(16,185,129,0.45)";
+          badgeEl.style.color = "#6ee7b7";
+          badgeEl.textContent = `${apr.approvedBadge} (${apr.codeTag}: ${myReq.code || "-"})`;
+        } else {
+          badgeEl.style.background = "rgba(244,63,94,0.16)";
+          badgeEl.style.border = "1px solid rgba(244,63,94,0.45)";
+          badgeEl.style.color = "#fda4af";
+          badgeEl.textContent = `${apr.pausedBadge} (${apr.codeTag}: ${myReq.code || "-"})`;
+        }
+      } else {
+        badgeEl.classList.add("hidden");
+      }
+      document.getElementById("editProfileName").value = user.name || "";
+      document.getElementById("editProfileYt").value = user.ytUrl || state.ytUrl || "";
+      document.getElementById("logoutBtn").textContent = a.logout;
+      document.getElementById("saveProfileBtn").textContent = a.save;
+      document.getElementById("profileGoDashBtn").textContent = a.dash;
+
+      const cancelBtn = document.getElementById("cancelSubBtn");
+      const warnBox = document.getElementById("deletionWarningBox");
+      const warnText = document.getElementById("deletionWarningText");
+      const undoBtn = document.getElementById("reactivateSubBtn");
+      const cx = CANCEL_I18N[state.lang] || CANCEL_I18N.en;
+      if (state.deleteAfter) {
+        const msLeft = new Date(state.deleteAfter).getTime() - Date.now();
+        const daysLeft = Math.max(0, Math.ceil(msLeft / (1000 * 60 * 60 * 24)));
+        const dateStr = new Date(state.deleteAfter).toLocaleDateString();
+        warnBox.classList.remove("hidden");
+        warnText.textContent = cx.warnFmt.replace("{date}", dateStr).replace("{days}", daysLeft);
+        undoBtn.textContent = cx.undoBtn;
+        cancelBtn.classList.add("hidden");
+      } else {
+        warnBox.classList.add("hidden");
+        if (state.planName) {
+          cancelBtn.classList.remove("hidden");
+          cancelBtn.textContent = cx.cancelBtn;
+        } else {
+          cancelBtn.classList.add("hidden");
+        }
+      }
+    }
+
+    const LEGAL_CONTENT = {
+      en: {
+        back: "← Back to Home",
+        updated: "Last updated: December 18, 2026 • Operator: Abdirahin Isack Abdi (Hunter JR) • Contact: cabdirahiin143@gmail.com",
+        tabs: { privacy: "Privacy Policy", terms: "Terms of Service", refund: "Refund Policy" },
+        reviewNote: "Starter policy template provided for AutoTube AI setup. Consider having a qualified legal advisor review these terms before large-scale commercial operation.",
+        docs: {
+          privacy: {
+            title: "Privacy Policy",
+            sections: [
+              { h: "1. Information We Collect", p: ["When you use AutoTube AI, we may collect your name, email address, YouTube channel link, and your chosen video preferences (niche, narration language, video length, and upload schedule). When you connect your YouTube account through Google OAuth, we request only the permissions needed to upload videos you authorize to your channel."] },
+              { h: "2. How We Use Your Information", p: ["We use your information strictly to operate the AutoTube AI service: creating and uploading automated daily videos to your connected YouTube channel, managing your subscription, providing customer support, and keeping your account secure. We never sell or rent your personal data to third parties."] },
+              { h: "3. Google & YouTube API Data", p: ["AutoTube AI accesses YouTube data solely to perform the automated video publishing actions you request. You can revoke access at any time from your Google Account security settings or by disconnecting your channel inside AutoTube AI."] },
+              { h: "4. Payments & Third-Party Services", p: ["Payments are processed securely by our authorized payment provider (such as Paddle), so AutoTube AI does not store your raw credit card number on its own servers. We may use trusted cloud providers for hosting, authentication, and temporary video storage."] },
+              { h: "5. Data Deletion & Contact", p: ["When you cancel your subscription, your account and stored data (including your YouTube connection, video preferences, and history) are automatically deleted 30 days after cancellation. You can reactivate within those 30 days to keep your data, or email cabdirahiin143@gmail.com anytime if you would like immediate deletion."] }
+            ]
+          },
+          terms: {
+            title: "Terms of Service",
+            sections: [
+              { h: "1. Service Description", p: ["AutoTube AI provides automated daily YouTube video creation and publishing software. Depending on your active plan, the platform generates and uploads up to 2 videos per day in your chosen niche, language, and format."] },
+              { h: "2. Private Invite-Only Access", p: ["AutoTube AI has no paid plans, billing, or subscriptions. Access is granted strictly by single-use invite codes issued by the owner to up to 100 invited users."] },
+              { h: "3. Channel Ownership & Acceptable Use", p: ["You retain 100% ownership of your YouTube channel and published content. You agree not to use AutoTube AI to generate or upload illegal, hateful, fraudulent, sexually explicit, or copyright-infringing material, or to violate YouTube's Terms of Service and Community Guidelines."] },
+              { h: "4. Service Availability & Liability", p: ["We strive to keep daily automation reliable, but occasional delays or upload errors may occur due to third-party API limits, YouTube platform changes, or internet outages. To the maximum extent permitted by law, AutoTube AI is provided 'as is' without guarantees of specific views, subscribers, or monetization earnings."] },
+              { h: "5. Contact", p: ["For any questions regarding these Terms, please contact Abdirahin Isack Abdi (Hunter JR) at cabdirahiin143@gmail.com."] }
+            ]
+          },
+          refund: {
+            title: "Refund Policy",
+            sections: [
+              { h: "1. 14-Day Satisfaction Window", p: ["We want you to feel confident trying AutoTube AI. If you experience a technical failure that prevents your videos from being delivered and our support cannot resolve it, or if you request a refund within 14 days of your initial purchase under applicable buyer-protection rules, you may be eligible for a full refund."] },
+              { h: "2. Cancellations & Renewals", p: ["You can cancel a monthly subscription ($18.99/mo or $30/mo) at any time before your next billing date to stop future charges. Cancelling prevents future renewals while your current paid period remains active until it ends."] },
+              { h: "3. How to Request a Refund", p: ["To request a refund, email cabdirahiin143@gmail.com with the email address used on your order, your payment receipt/order ID, and a short description of the issue. For orders processed through Paddle, refunds follow Paddle's standard processing timelines (typically 5–10 business days back to your original payment method)."] },
+              { h: "4. Fair Use & Abuse Prevention", p: ["Refund requests may be declined where the service has already been heavily consumed during the paid period or where an account violates our Terms of Service."] }
+            ]
+          }
+        }
+      },
+      so: {
+        back: "← Ku Noqo Bogga Hore",
+        updated: "Cusboonaysiintii u dambaysay: December 18, 2026 • Mulkiilaha: Abdirahin Isack Abdi (Hunter JR) • Email: cabdirahiin143@gmail.com",
+        tabs: { privacy: "Privacy Policy", terms: "Terms of Service", refund: "Refund Policy" },
+        reviewNote: "Qoraalkani waa qaab bilow ah oo loogu talagalay AutoTube AI. Kahor inta aadan si ballaaran u shaqaysiin, waxaa wanaagsan in khabiir sharci uu dib u eego.",
+        docs: {
+          privacy: {
+            title: "Siyaasadda Asturnaanta (Privacy Policy)",
+            sections: [
+              { h: "1. Xogta Aan Ururinno", p: ["Marka aad isticmaasho AutoTube AI, waxaan kaydin karnaa magacaaga, email-kaaga, link-ga YouTube-kaaga, iyo dookhyadaada muuqaalka (niche, luuqadda, dhererka, iyo waqtiga). Marka aad ku xirto Google OAuth, waxaan codsannaa oo keliya ogolaanshaha lagama maarmaanka u ah in muuqaallada aad ogolaatay loo soo dhigo kanaalkaaga."] },
+              { h: "2. Sida Aan U Isticmaalno Xogta", p: ["Xogtaada waxaan u isticmaalnaa oo keliya in aan ku fulinno adeegga AutoTube AI: samaynta iyo soo-dhigista muuqaallada maalinlaha ah, maamulka qorshahaaga, iyo taageerada macaamiisha. Xogtaada qof kale kama iibinno."] },
+              { h: "3. Xogta Google & YouTube API", p: ["Waqtigaad doontid ayaad ka noqon kartaa ogolaanshaha adigoo galaya Google Account security settings ama ka jaraya kanaalkaaga gudaha AutoTube AI."] },
+              { h: "4. Lacag-bixinta & Tirtirista Xogta", p: ["Lacag-bixinta waxaa si ammaan ah u maamula bixiyaha lacag-bixinta (sida Paddle), mana kaydinno lambarka kaarkaaga. Marka aad joojiso (cancel) qorshahaaga, xogtaada iyo xiriirka YouTube-kaaga waxaa si toos ah (automatic) loo tirtirayaa 30 maalmood ka dib. Waad dib u furi kartaa 30-kaas maalmood gudahood, ama waxaad email ugu diri kartaa cabdirahiin143@gmail.com haddii aad rabto in isla markiiba lagaa tirtiro."] }
+            ]
+          },
+          terms: {
+            title: "Shuruudaha Isticmaalka (Terms of Service)",
+            sections: [
+              { h: "1. Adeegga", p: ["AutoTube AI wuxuu bixiyaa software si toos ah maalin kasta u sameeya oo u soo dhiga ilaa 2 video YouTube-kaaga, iyadoo lagu salaynayo qorshahaaga iyo dookhaaga."] },
+              { h: "2. Invite-Only (Lacag La'aan)", p: ["AutoTube AI ma laha lacag-bixin ama subscription. Kaliya dadka uu mulkiilaha u diro invite code (ilaa 100 qof) ayaa geli kara."] },
+              { h: "3. Mulkiyadda & Isticmaalka Saxda ah", p: ["Kanaalkaaga YouTube-ka adiga ayaa 100% leh. Lama oggola in adeegga loo isticmaalo wax sharci-darro ah, xatooyo xuquuq (copyright), ama wax jebinaya sharciyada YouTube."] },
+              { h: "4. Mas'uuliyadda & Xiriirka", p: ["AutoTube AI ma dammaanad qaado tiro go'an oo views ama dakhli ah. Wixii su'aal ah kala xiriir Abdirahin Isack Abdi (Hunter JR) email-ka cabdirahiin143@gmail.com."] }
+            ]
+          },
+          refund: {
+            title: "Siyaasadda Lacag-celinta (Refund Policy)",
+            sections: [
+              { h: "1. Muddada 14-ka Maalmood", p: ["Haddii cilad farsamo ay hor istaagto in muuqaallada laguu soo dhigo oo aan la xallin karin, ama aad codsato lacag-celin muddo 14 maalmood gudahood ah marka aad bilowday, waxaad xaq u yeelan kartaa lacag-celin buuxda."] },
+              { h: "2. Joojinta Qorshaha", p: ["Waqtigaad doontid ayaad joojin kartaa qorshahaaga ($18.99/mo ama $30/mo) si aan bisha xigta lacag lagaaga jarin."] },
+              { h: "3. Sida Loo Codsado Lacag-celin", p: ["Email u soo dir cabdirahiin143@gmail.com adigoo soo raacinaya email-kaaga iyo number-ka rasiidka (order ID). Lacag-celinta Paddle waxay badanaa qaadataa 5–10 maalmood oo shaqo."] }
+            ]
+          }
+        }
+      },
+      ar: {
+        back: "← العودة للرئيسية",
+        updated: "آخر تحديث: 18 ديسمبر 2026 • المشغل: Abdirahin Isack Abdi (Hunter JR) • البريد: cabdirahiin143@gmail.com",
+        tabs: { privacy: "سياسة الخصوصية", terms: "شروط الخدمة", refund: "سياسة الاسترداد" },
+        reviewNote: "نموذج سياسة أولي لإعداد AutoTube AI. يُنصح بمراجعته من مستشار قانوني قبل التوسع التجاري الكامل.",
+        docs: {
+          privacy: {
+            title: "سياسة الخصوصية",
+            sections: [
+              { h: "1. البيانات التي نجمعها", p: ["عند استخدام AutoTube AI قد نجمع الاسم والبريد الإلكتروني ورابط قناة يوتيوب وتفضيلات الفيديو الخاصة بك. وعند ربط يوتيوب عبر Google OAuth نطلب فقط الأذونات اللازمة لرفع الفيديوهات التي توافق عليها."] },
+              { h: "2. كيف نستخدم بياناتك", p: ["نستخدم بياناتك فقط لتشغيل خدمة AutoTube AI وإنشاء ورفع 2 فيديو يومياً لقناتك وإدارة اشتراكك وتقديم الدعم. لا نبيع بياناتك لأي طرف ثالث."] },
+              { h: "3. بيانات Google و YouTube API", p: ["يمكنك إلغاء صلاحية الوصول في أي وقت من إعدادات أمان حساب Google أو بفصل القناة داخل AutoTube AI."] },
+              { h: "4. الدفع والأطراف الثالثة", p: ["تتم معالجة المدفوعات بأمان عبر مزود الدفع المعتمد (مثل Paddle)، ولا نخزن أرقام البطاقات البنكية على خوادمنا."] },
+              { h: "5. حذف البيانات والتواصل", p: ["عند إلغاء اشتراكك، يتم حذف حسابك وبياناتك المخزنة تلقائياً بعد 30 يوماً من تاريخ الإلغاء. يمكنك التراجع خلال هذه الأيام الـ 30 للاحتفاظ ببياناتك، أو مراسلة cabdirahiin143@gmail.com في أي وقت لطلب الحذف الفوري."] }
+            ]
+          },
+          terms: {
+            title: "شروط الخدمة",
+            sections: [
+              { h: "1. وصف الخدمة", p: ["يوفر AutoTube AI برنامجاً تلقائياً لإنشاء ونشر حتى 2 فيديو يومياً على يوتيوب وفق المجال واللغة والمدة التي تختارها."] },
+              { h: "2. الوصول بالدعوة فقط", p: ["لا توجد خطط مدفوعة أو فواتير. يتم منح الوصول حصرياً عبر أكواد دعوة من المالك لحد أقصى 100 مستخدم."] },
+              { h: "3. ملكية القناة والاستخدام المقبول", p: ["أنت المالك الكامل (100%) لقناتك على يوتيوب. يُمنع استخدام الخدمة لمحتوى غير قانوني أو منتهك لحقوق النشر أو سياسات يوتيوب."] },
+              { h: "4. المسؤولية والتواصل", p: ["لا يضمن AutoTube AI عدداً محدداً من المشاهدات أو الأرباح. للاستفسارات راسل Abdirahin Isack Abdi (Hunter JR) عبر cabdirahiin143@gmail.com."] }
+            ]
+          },
+          refund: {
+            title: "سياسة الاسترداد",
+            sections: [
+              { h: "1. مهلة 14 يوماً", p: ["إذا واجهتك مشكلة تقنية تمنع وصول الفيديوهات وتعذر حلها، أو طلبت الاسترداد خلال 14 يوماً من الشراء الأول، قد تكون مؤهلاً لاسترداد المبلغ."] },
+              { h: "2. الإلغاء والتجديد", p: ["يمكنك إلغاء الاشتراك الشهري ($18.99/mo أو $30/mo) في أي وقت لإيقاف الرسوم المستقبلية."] },
+              { h: "3. طلب الاسترداد", p: ["أرسل بريداً إلى cabdirahiin143@gmail.com مع بريد الطلب ورقم الطلب (Order ID). تستغرق عمليات الاسترداد عبر Paddle عادةً 5–10 أيام عمل."] }
+            ]
+          }
+        }
+      },
+      es: {
+        back: "← Volver al inicio",
+        updated: "Última actualización: 18 de diciembre de 2026 • Operador: Abdirahin Isack Abdi (Hunter JR) • Contacto: cabdirahiin143@gmail.com",
+        tabs: { privacy: "Privacidad", terms: "Términos", refund: "Reembolsos" },
+        reviewNote: "Plantilla inicial para AutoTube AI. Se recomienda revisión legal profesional antes del lanzamiento comercial a gran escala.",
+        docs: {
+          privacy: {
+            title: "Política de Privacidad",
+            sections: [
+              { h: "1. Información que recopilamos", p: ["Recopilamos tu nombre, correo electrónico, enlace del canal de YouTube y tus preferencias de video. Con Google OAuth solo solicitamos los permisos necesarios para subir los videos que autorizas."] },
+              { h: "2. Cómo usamos tu información", p: ["Usamos tus datos únicamente para operar AutoTube AI, crear y subir 2 videos diarios, gestionar tu suscripción y darte soporte. Nunca vendemos tus datos personales."] },
+              { h: "3. Datos de Google y YouTube API", p: ["Puedes revocar el acceso en cualquier momento desde la seguridad de tu cuenta de Google o desconectando tu canal en AutoTube AI."] },
+              { h: "4. Pagos y terceros", p: ["Los pagos se procesan de forma segura mediante nuestro proveedor autorizado (como Paddle); no almacenamos números de tarjeta."] },
+              { h: "5. Eliminación de datos y contacto", p: ["Cuando cancelas tu suscripción, tu cuenta y tus datos almacenados se eliminan automáticamente 30 días después de la cancelación. Puedes reactivarla dentro de esos 30 días o escribir a cabdirahiin143@gmail.com para una eliminación inmediata."] }
+            ]
+          },
+          terms: {
+            title: "Términos de Servicio",
+            sections: [
+              { h: "1. Descripción del servicio", p: ["AutoTube AI crea y publica automáticamente hasta 2 videos diarios en YouTube según tu nicho, idioma y duración elegidos."] },
+              { h: "2. Acceso Solo por Invitación", p: ["AutoTube AI no tiene pagos ni suscripciones. El acceso se concede únicamente mediante códigos enviados por el propietario (máximo 100 usuarios)."] },
+              { h: "3. Propiedad del canal y uso aceptable", p: ["Conservas el 100% de la propiedad de tu canal de YouTube. No se permite contenido ilegal, fraudulento ni que infrinja derechos de autor o normas de YouTube."] },
+              { h: "4. Responsabilidad y contacto", p: ["No garantizamos vistas ni ingresos específicos. Para consultas escribe a Abdirahin Isack Abdi (Hunter JR) en cabdirahiin143@gmail.com."] }
+            ]
+          },
+          refund: {
+            title: "Política de Reembolsos",
+            sections: [
+              { h: "1. Plazo de 14 días", p: ["Si ocurre un fallo técnico no resuelto o solicitas un reembolso dentro de los 14 días de la compra inicial, puedes ser elegible para un reembolso completo."] },
+              { h: "2. Cancelaciones", p: ["Puedes cancelar tu suscripción mensual ($18.99/mo o $30/mo) en cualquier momento para evitar futuros cobros."] },
+              { h: "3. Cómo solicitarlo", p: ["Envía un correo a cabdirahiin143@gmail.com con tu email y número de pedido (Order ID). Los reembolsos en Paddle tardan normalmente de 5 a 10 días hábiles."] }
+            ]
+          }
+        }
+      },
+      fr: {
+        back: "← Retour à l'accueil",
+        updated: "Dernière mise à jour : 18 décembre 2026 • Opérateur : Abdirahin Isack Abdi (Hunter JR) • Contact : cabdirahiin143@gmail.com",
+        tabs: { privacy: "Confidentialité", terms: "Conditions", refund: "Remboursement" },
+        reviewNote: "Modèle de départ pour AutoTube AI. Une relecture par un conseiller juridique est recommandée avant un lancement commercial à grande échelle.",
+        docs: {
+          privacy: {
+            title: "Politique de Confidentialité",
+            sections: [
+              { h: "1. Données collectées", p: ["Nous collectons votre nom, email, lien de chaîne YouTube et vos préférences vidéo. Via Google OAuth, nous demandons uniquement les droits nécessaires pour publier vos vidéos autorisées."] },
+              { h: "2. Utilisation des données", p: ["Vos données servent uniquement à faire fonctionner AutoTube AI, créer et publier 2 vidéos par jour, gérer votre abonnement et assurer le support. Nous ne vendons jamais vos données."] },
+              { h: "3. API Google & YouTube", p: ["Vous pouvez révoquer l'accès à tout moment depuis les paramètres de sécurité Google ou en déconnectant votre chaîne dans AutoTube AI."] },
+              { h: "4. Paiements et tiers", p: ["Les paiements sont gérés de façon sécurisée par notre prestataire (comme Paddle). Nous ne stockons pas vos numéros de carte bancaire."] },
+              { h: "5. Suppression des données et contact", p: ["Lorsque vous annulez votre abonnement, votre compte et vos données enregistrées sont supprimés automatiquement 30 jours après l'annulation. Vous pouvez réactiver pendant ces 30 jours ou écrire à cabdirahiin143@gmail.com pour une suppression immédiate."] }
+            ]
+          },
+          terms: {
+            title: "Conditions d'Utilisation",
+            sections: [
+              { h: "1. Description du service", p: ["AutoTube AI génère et publie automatiquement jusqu'à 2 vidéos par jour sur YouTube selon votre niche, langue et durée."] },
+              { h: "2. Accès sur Invitation", p: ["AutoTube AI ne propose aucun paiement ni abonnement. L'accès est réservé aux 100 personnes maximum disposant d'un code envoyé par le propriétaire."] },
+              { h: "3. Propriété et usage acceptable", p: ["Vous restez propriétaire à 100% de votre chaîne YouTube. Tout contenu illégal, frauduleux ou violant les droits d'auteur ou les règles YouTube est interdit."] },
+              { h: "4. Responsabilité et contact", p: ["Aucun nombre précis de vues ou de revenus n'est garanti. Contact : Abdirahin Isack Abdi (Hunter JR) — cabdirahiin143@gmail.com."] }
+            ]
+          },
+          refund: {
+            title: "Politique de Remboursement",
+            sections: [
+              { h: "1. Délai de 14 jours", p: ["En cas de panne technique non résolue ou de demande dans les 14 jours suivant l'achat initial, vous pouvez être éligible à un remboursement."] },
+              { h: "2. Annulations", p: ["Vous pouvez annuler votre abonnement mensuel ($18.99/mo ou $30/mo) à tout moment pour arrêter les prochains paiements."] },
+              { h: "3. Demander un remboursement", p: ["Écrivez à cabdirahiin143@gmail.com avec votre email et numéro de commande (Order ID). Les remboursements Paddle prennent généralement 5 à 10 jours ouvrés."] }
+            ]
+          }
+        }
+      }
+    };
+
+    function renderLegal() {
+      const c = LEGAL_CONTENT[state.lang] || LEGAL_CONTENT.en;
+      const docKey = state.legalDoc || "privacy";
+      const doc = c.docs[docKey] || c.docs.privacy;
+      document.getElementById("legalBackBtn").textContent = c.back;
+      document.getElementById("legalTabPrivacy").textContent = c.tabs.privacy;
+      document.getElementById("legalTabTerms").textContent = c.tabs.terms;
+      document.getElementById("footerPrivacyBtn").textContent = c.tabs.privacy;
+      document.getElementById("footerTermsBtn").textContent = c.tabs.terms;
+      document.querySelectorAll(".legal-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-legal") === docKey);
+      });
+      document.getElementById("legalTitle").textContent = doc.title;
+      document.getElementById("legalUpdated").textContent = c.updated;
+      document.getElementById("legalReviewNote").textContent = c.reviewNote;
+      document.getElementById("legalBody").innerHTML = doc.sections.map(sec => `
+        <div class="glass about-card">
+          <h3>${escapeHtml(sec.h)}</h3>
+          ${sec.p.map(line => `<p>${escapeHtml(line)}</p>`).join("")}
+        </div>
+      `).join("");
+    }
+
+    function renderAbout() {
+      const c = ABOUT_CONTENT[state.lang] || ABOUT_CONTENT.en;
+      const fb = document.getElementById("footerAboutBtn");
+      if (fb) fb.textContent = c.btn;
+      document.getElementById("aboutBackBtn").textContent = c.back;
+      document.getElementById("aboutTitle").textContent = c.title;
+      document.getElementById("aboutSubtitle").textContent = c.subtitle;
+      document.getElementById("aboutStartBtn").textContent = c.ctaStart;
+      document.getElementById("aboutPriceBtn").textContent = c.ctaPrice;
+      document.getElementById("aboutMetaGrid").innerHTML = c.meta.map(m => `
+        <div class="about-meta-box">
+          <div class="about-meta-k">${escapeHtml(m.k)}</div>
+          <div class="about-meta-v">${escapeHtml(m.v)}</div>
+        </div>
+      `).join("");
+      document.getElementById("aboutBody").innerHTML = c.sections.map(sec => `
+        <div class="glass about-card">
+          <h3>${escapeHtml(sec.h)}</h3>
+          ${sec.p.map(line => `<p>${escapeHtml(line)}</p>`).join("")}
+        </div>
+      `).join("");
+    }
+
+    const ADMIN_PLATFORM_I18N = {
+      en: {
+        platLbl: "Platform",
+        optBoth: "YouTube + TikTok",
+        optYt: "YouTube Only",
+        optTt: "TikTok Only (3m • 9:16)",
+        ttLbl: "TikTok Link / @handle *",
+        errBoth: "Please enter a name/email, a valid YouTube link, and a valid TikTok link.",
+        errYt: "Please enter a name/email and a valid YouTube link.",
+        errTt: "Please enter a name/email and a valid TikTok link or @handle."
+      },
+      so: {
+        platLbl: "Platform-ka",
+        optBoth: "YouTube + TikTok",
+        optYt: "YouTube Keliya",
+        optTt: "TikTok Keliya (3m • 9:16)",
+        ttLbl: "Link-ga TikTok / @handle *",
+        errBoth: "Fadlan geli magac/email, link sax ah oo YouTube ah, iyo link sax ah oo TikTok ah.",
+        errYt: "Fadlan geli magac/email iyo link sax ah oo YouTube ah.",
+        errTt: "Fadlan geli magac/email iyo link TikTok sax ah ama @handle."
+      },
+      ar: {
+        platLbl: "المنصة",
+        optBoth: "يوتيوب + تيك توك",
+        optYt: "يوتيوب فقط",
+        optTt: "تيك توك فقط (3د • 9:16)",
+        ttLbl: "رابط تيك توك / @المعرّف *",
+        errBoth: "يرجى إدخال الاسم/البريد ورابط يوتيوب ورابط تيك توك صحيحين.",
+        errYt: "يرجى إدخال الاسم/البريد ورابط يوتيوب صحيح.",
+        errTt: "يرجى إدخال الاسم/البريد ورابط تيك توك أو @المعرّف صحيح."
+      },
+      es: {
+        platLbl: "Plataforma",
+        optBoth: "YouTube + TikTok",
+        optYt: "Solo YouTube",
+        optTt: "Solo TikTok (3m • 9:16)",
+        ttLbl: "Enlace de TikTok / @usuario *",
+        errBoth: "Ingresa nombre/email, enlace válido de YouTube y enlace válido de TikTok.",
+        errYt: "Ingresa nombre/email y un enlace válido de YouTube.",
+        errTt: "Ingresa nombre/email y un enlace de TikTok o @usuario válido."
+      },
+      fr: {
+        platLbl: "Plateforme",
+        optBoth: "YouTube + TikTok",
+        optYt: "YouTube Uniquement",
+        optTt: "TikTok Uniquement (3m • 9:16)",
+        ttLbl: "Lien TikTok / @pseudo *",
+        errBoth: "Veuillez saisir un nom/email, un lien YouTube valide et un lien TikTok valide.",
+        errYt: "Veuillez saisir un nom/email et un lien YouTube valide.",
+        errTt: "Veuillez saisir un nom/email et un lien TikTok ou @pseudo valide."
+      }
+    };
+
+    function syncAdminPlatformFields() {
+      const sel = document.getElementById("adminPlatformSelect");
+      if (!sel) return;
+      const mode = sel.value || "both";
+      document.getElementById("adminYtWrap").classList.toggle("hidden", mode === "tiktok");
+      document.getElementById("adminTtWrap").classList.toggle("hidden", mode === "youtube");
+    }
+
+    const APPROVAL_I18N = {
+      en: {
+        title: "Enter VIP Code from Admin",
+        sub: "Only codes created and sent by the Admin unlock Free VIP Access.",
+        btn: "Activate VIP",
+        err: "Please enter a VIP code.",
+        invalidErr: "Invalid or already used VIP code.",
+        sentToast: "VIP activated! You now have Free VIP Access.",
+        pendingBadge: "Pending",
+        approvedBadge: "VIP Active — Free Access",
+        pausedBadge: "Turned Off by Admin",
+        acceptBtn: "Accept",
+        rejectBtn: "Reject",
+        pendingTag: "Pending",
+        codeTag: "VIP Code",
+        adminVipTitle: "VIP Invite Codes (Send to Users)",
+        adminVipSub: "Create a secret VIP code here and send it to a trusted person. When they enter it in Profile, they instantly become Free VIP.",
+        genBtn: "+ Create VIP Code",
+        copyBtn: "Copy",
+        unused: "Unused",
+        usedBy: "Used by",
+        noCodes: "No VIP codes created yet."
+      },
+      so: {
+        title: "Geli VIP Code-ka uu Admin-ku Kuu Diray",
+        sub: "Code-ka uu Admin-ka keliya kuu soo diray ayaa ku furaya Free VIP Access.",
+        btn: "Shid VIP",
+        err: "Fadlan geli VIP code.",
+        invalidErr: "VIP code-kani ma saxna ama hore ayaa loo isticmaalay.",
+        sentToast: "Hambalyo! Hadda waxaad tahay Free VIP.",
+        pendingBadge: "Sugaya",
+        approvedBadge: "VIP Shaqaynaya — Bilaash",
+        pausedBadge: "Admin-ka ayaa xiray",
+        acceptBtn: "Accept / Aqbal",
+        rejectBtn: "Diid / Saar",
+        pendingTag: "Sugaya",
+        codeTag: "VIP Code",
+        adminVipTitle: "Samee VIP Codes (Adiga U Dir)",
+        adminVipSub: "Halkaan ka samee VIP code qarsoodi ah oo u dir qofkaad rabto. Markuu geliyo Profile-kiisa toos buu VIP u noqonayaa.",
+        genBtn: "+ Samee VIP Code",
+        copyBtn: "Koobi",
+        unused: "Aan la isticmaalin",
+        usedBy: "Waxaa isticmaalay",
+        noCodes: "Weli VIP code lama samayn."
+      },
+      ar: {
+        title: "أدخل كود VIP من الإدارة",
+        sub: "فقط الأكواد التي تنشئها الإدارة وترسلها تمنحك وصول VIP مجاني.",
+        btn: "تفعيل VIP",
+        err: "يرجى إدخال كود VIP.",
+        invalidErr: "الكود غير صالح أو مستخدم مسبقاً.",
+        sentToast: "تم التفعيل! أنت الآن VIP مجاني.",
+        pendingBadge: "انتظار",
+        approvedBadge: "VIP نشط — مجاني",
+        pausedBadge: "موقوف من الإدارة",
+        acceptBtn: "قبول",
+        rejectBtn: "رفض",
+        pendingTag: "انتظار",
+        codeTag: "كود VIP",
+        adminVipTitle: "أكواد دعوة VIP (أرسلها للمستخدمين)",
+        adminVipSub: "أنشئ كوداً وأرسله للشخص الذي تريده؛ عند إدخاله في حسابه يصبح VIP فوراً.",
+        genBtn: "+ إنشاء كود VIP",
+        copyBtn: "نسخ",
+        unused: "غير مستخدم",
+        usedBy: "مستخدم من",
+        noCodes: "لا توجد أكواد VIP بعد."
+      },
+      es: {
+        title: "Ingresa tu Código VIP del Admin",
+        sub: "Solo los códigos creados y enviados por el Admin activan Acceso VIP Gratis.",
+        btn: "Activar VIP",
+        err: "Ingresa un código VIP.",
+        invalidErr: "Código VIP inválido o ya utilizado.",
+        sentToast: "¡VIP activado! Ahora tienes Acceso VIP Gratis.",
+        pendingBadge: "Pendiente",
+        approvedBadge: "VIP Activo — Gratis",
+        pausedBadge: "Apagado por el Admin",
+        acceptBtn: "Aceptar",
+        rejectBtn: "Rechazar",
+        pendingTag: "Pendiente",
+        codeTag: "Código VIP",
+        adminVipTitle: "Códigos VIP (Enviar a Usuarios)",
+        adminVipSub: "Crea un código secreto y envíalo a quien confíes. Al ingresarlo en Perfil se vuelve VIP al instante.",
+        genBtn: "+ Crear Código VIP",
+        copyBtn: "Copiar",
+        unused: "Sin usar",
+        usedBy: "Usado por",
+        noCodes: "Aún no hay códigos VIP."
+      },
+      fr: {
+        title: "Entrez votre Code VIP de l'Admin",
+        sub: "Seuls les codes créés et envoyés par l'Admin débloquent l'Accès VIP Gratuit.",
+        btn: "Activer VIP",
+        err: "Veuillez saisir un code VIP.",
+        invalidErr: "Code VIP invalide ou déjà utilisé.",
+        sentToast: "VIP activé ! Vous avez l'Accès VIP Gratuit.",
+        pendingBadge: "En attente",
+        approvedBadge: "VIP Actif — Gratuit",
+        pausedBadge: "Désactivé par l'Admin",
+        acceptBtn: "Accepter",
+        rejectBtn: "Refuser",
+        pendingTag: "En attente",
+        codeTag: "Code VIP",
+        adminVipTitle: "Codes d'Invitation VIP",
+        adminVipSub: "Créez un code secret et envoyez-le à la personne choisie. Elle devient VIP immédiatement en l'entrant.",
+        genBtn: "+ Créer Code VIP",
+        copyBtn: "Copier",
+        unused: "Inutilisé",
+        usedBy: "Utilisé par",
+        noCodes: "Aucun code VIP créé."
+      }
+    };
+
+    function syncFreeVipPlan() {
+      const cur = getCurrentUser();
+      if (!cur) return;
+      const entry = state.freeUsers.find(u => u.email && u.email.toLowerCase() === cur.email.toLowerCase());
+      if (entry && entry.active && !entry.pending) {
+        if (!state.planName) state.planName = "Free VIP Access";
+      } else if (state.planName === "Free VIP Access") {
+        state.planName = "";
+        state.scheduleActive = false;
+      }
+    }
+
+    function renderAdmin() {
+      const lockArea = document.getElementById("adminLockArea");
+      const unlockedArea = document.getElementById("adminUnlockedArea");
+      if (lockArea && unlockedArea) {
+        lockArea.classList.toggle("hidden", state.adminUnlocked);
+        unlockedArea.classList.toggle("hidden", !state.adminUnlocked);
+      }
+      const t = I18N[state.lang];
+      const activeCount = state.freeUsers.filter(u => u.active).length;
+      const remain = Math.max(0, MAX_FREE_USERS - activeCount);
+      document.getElementById("adminTitle").textContent = t.adminTitle;
+      document.getElementById("adminSub").textContent = t.adminSub;
+      document.getElementById("adminSlotLabel").textContent = t.adminSlotLabel;
+      document.getElementById("adminSlotCount").textContent = `${activeCount} / ${MAX_FREE_USERS}`;
+      document.getElementById("adminSlotRemain").textContent = t.adminRemainFmt.replace("{n}", remain);
+      document.getElementById("adminSlotRemain").className = remain > 0 ? "plan-chip active" : "plan-chip";
+      const fill = document.getElementById("adminSlotFill");
+      fill.style.width = `${Math.min(100, (activeCount / MAX_FREE_USERS) * 100)}%`;
+      fill.classList.toggle("full", activeCount >= MAX_FREE_USERS);
+
+      document.getElementById("adminAddTitle").textContent = t.adminAddTitle;
+      document.getElementById("adminNameLbl").textContent = t.adminNameLbl;
+      document.getElementById("adminYtLbl").textContent = t.adminYtLbl;
+      document.getElementById("adminVideosLbl").textContent = t.adminVideosLbl;
+      document.getElementById("adminAddBtn").textContent = t.adminAddBtn;
+      document.getElementById("adminListTitle").textContent = t.adminListTitle;
+      const ap = ADMIN_PLATFORM_I18N[state.lang] || ADMIN_PLATFORM_I18N.en;
+      document.getElementById("adminPlatformLbl").textContent = ap.platLbl;
+      document.getElementById("adminTtLbl").textContent = ap.ttLbl;
+      const pSel = document.getElementById("adminPlatformSelect");
+      if (pSel && pSel.options.length === 3) {
+        pSel.options[0].textContent = ap.optBoth;
+        pSel.options[1].textContent = ap.optYt;
+        pSel.options[2].textContent = ap.optTt;
+      }
+      syncAdminPlatformFields();
+      document.getElementById("adminNote").textContent = t.adminNote;
+
+      const listEl = document.getElementById("adminUsersList");
+      if (!state.freeUsers.length) {
+        listEl.innerHTML = `<div class="empty-box" style="margin:0;">${t.adminEmpty}</div>`;
+        return;
+      }
+      const apr = APPROVAL_I18N[state.lang] || APPROVAL_I18N.en;
+      document.getElementById("adminVipTitle").textContent = apr.adminVipTitle;
+      document.getElementById("adminVipSub").textContent = apr.adminVipSub;
+      document.getElementById("adminGenVipBtn").textContent = apr.genBtn;
+      const vipListEl = document.getElementById("adminVipCodesList");
+      if (vipListEl) {
+        if (!state.vipCodes.length) {
+          vipListEl.innerHTML = `<div style="font-size:12.5px;color:#64748b;">${apr.noCodes}</div>`;
+        } else {
+          vipListEl.innerHTML = state.vipCodes.map(vc => `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.08);flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <code style="font-size:14px;font-weight:800;color:#fcd34d;letter-spacing:0.06em;">${escapeHtml(vc.code)}</code>
+                <span class="${vc.usedBy ? "pill-on" : "pill-off"}" style="${vc.usedBy ? "" : "background:rgba(45,212,191,0.14);color:#5eead4;border-color:rgba(45,212,191,0.4);"}">${vc.usedBy ? `${apr.usedBy}: ${escapeHtml(vc.usedBy)}` : apr.unused}</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button data-copy-vip="${escapeHtml(vc.code)}" class="btn btn-secondary btn-sm copy-vip-btn">${apr.copyBtn}</button>
+                <button data-del-vip="${escapeHtml(vc.code)}" class="btn btn-red btn-sm del-vip-btn">${t.adminRemoveBtn}</button>
+              </div>
+            </div>
+          `).join("");
+          vipListEl.querySelectorAll(".copy-vip-btn").forEach(b => {
+            b.addEventListener("click", () => copyText(b.getAttribute("data-copy-vip")));
+          });
+          vipListEl.querySelectorAll(".del-vip-btn").forEach(b => {
+            b.addEventListener("click", () => {
+              const code = b.getAttribute("data-del-vip");
+              state.vipCodes = state.vipCodes.filter(x => x.code !== code);
+              saveState();
+              renderAdmin();
+            });
+          });
+        }
+      }
+      listEl.innerHTML = state.freeUsers.map(u => `
+        <div class="admin-row ${u.active ? "" : "off"}">
+          <div class="admin-meta">
+            <div class="admin-name">
+              <span>${escapeHtml(u.name)}</span>
+              <span class="${u.pending ? "pill-off" : (u.active ? "pill-on" : "pill-off")}" style="${u.pending ? "background:rgba(245,158,11,0.18);color:#fcd34d;border-color:rgba(245,158,11,0.45);" : ""}">${u.pending ? apr.pendingTag : (u.active ? t.adminActive : t.adminPaused)}</span>
+              ${u.code ? `<span style="font-size:11px;color:#fcd34d;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);">${apr.codeTag}: ${escapeHtml(u.code)}</span>` : ""}
+              <span style="font-size:11px;color:#5eead4;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(45,212,191,0.12);border:1px solid rgba(45,212,191,0.3);">${u.platform === "tiktok" ? "TikTok (3m 9:16)" : (u.platform === "youtube" ? "YouTube" : "YouTube + TikTok")}</span>
+              <span style="font-size:11.5px;color:#94a3b8;font-weight:500;">${u.dailyVideos || 2} video/day</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:2px;">
+              ${u.ytUrl ? `<a href="${escapeHtml(u.ytUrl)}" target="_blank" rel="noopener" class="admin-link">YouTube: ${escapeHtml(u.ytUrl)}</a>` : ""}
+              ${u.ttUrl ? `<a href="${escapeHtml(u.ttUrl)}" target="_blank" rel="noopener" class="admin-link" style="color:#fda4af;">TikTok: ${escapeHtml(u.ttUrl)}</a>` : ""}
+            </div>
+          </div>
+          <div class="admin-actions">
+            ${u.pending
+              ? `<button data-accept-id="${escapeHtml(u.id)}" class="btn btn-primary btn-sm admin-accept-btn">${apr.acceptBtn}</button>
+                 <button data-remove-id="${escapeHtml(u.id)}" class="btn btn-red btn-sm admin-remove-btn">${apr.rejectBtn}</button>`
+              : `<button data-toggle-id="${escapeHtml(u.id)}" class="btn ${u.active ? "btn-secondary" : "btn-primary"} btn-sm admin-toggle-btn">${u.active ? t.adminPauseBtn : t.adminEnableBtn}</button>
+                 <button data-remove-id="${escapeHtml(u.id)}" class="btn btn-red btn-sm admin-remove-btn">${t.adminRemoveBtn}</button>`
+            }
+          </div>
+        </div>
+      `).join("");
+
+      listEl.querySelectorAll(".admin-accept-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-accept-id");
+          const user = state.freeUsers.find(x => x.id === id);
+          if (!user) return;
+          const errEl = document.getElementById("adminErr");
+          const curActive = state.freeUsers.filter(x => x.active).length;
+          if (curActive >= MAX_FREE_USERS) {
+            errEl.textContent = t.adminFullErr;
+            errEl.classList.remove("hidden");
+            return;
+          }
+          errEl.classList.add("hidden");
+          user.pending = false;
+          user.active = true;
+          syncFreeVipPlan();
+          saveState();
+          render();
+          showToast(t.adminActive + ": " + user.name);
+        });
+      });
+
+      listEl.querySelectorAll(".admin-toggle-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-toggle-id");
+          const user = state.freeUsers.find(x => x.id === id);
+          if (!user) return;
+          const errEl = document.getElementById("adminErr");
+          if (!user.active) {
+            const curActive = state.freeUsers.filter(x => x.active).length;
+            if (curActive >= MAX_FREE_USERS) {
+              errEl.textContent = t.adminFullErr;
+              errEl.classList.remove("hidden");
+              return;
+            }
+          }
+          errEl.classList.add("hidden");
+          user.active = !user.active;
+          syncFreeVipPlan();
+          saveState();
+          render();
+        });
+      });
+
+      listEl.querySelectorAll(".admin-remove-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-remove-id");
+          state.freeUsers = state.freeUsers.filter(x => x.id !== id);
+          document.getElementById("adminErr").classList.add("hidden");
+          syncFreeVipPlan();
+          saveState();
+          render();
+        });
+      });
+    }
+
+    function buildRichSeoDescription(topic, duration, channel, lang) {
+      const ch = channel || "our channel";
+      const d = Number(duration) || 10;
+      const chapters = d <= 1
+        ? `00:00 Hook & Quick Overview\n00:15 Key Fact You Should Know\n00:40 Final Takeaway`
+        : d <= 3
+          ? `00:00 Introduction — ${topic}\n00:35 The Background & Turning Point\n01:30 Key Highlights & Surprising Facts\n02:30 What It Means Today`
+          : d <= 10
+            ? `00:00 Introduction\n01:15 Early History & Origins\n03:30 Major Turning Points\n06:15 Modern Impact & Key Lessons\n08:45 Final Thoughts & Summary`
+            : `00:00 Opening Hook & Overview\n02:00 Early Beginnings & Deep Context\n06:30 Pivotal Events & Key Figures\n12:00 Growth, Challenges & Transformation\n16:30 Today's World & Future Outlook\n19:00 Final Summary & Takeaways`;
+
+      return [
+        `Discover the complete story of ${topic} in this engaging ${d}-minute breakdown (${lang}). Whether you're learning something new or diving deeper into the topic, this video covers the essential background, turning points, and modern impact in clear, easy-to-follow detail.`,
+        ``,
+        `What you'll learn in this video:`,
+        `• How ${topic} started and the key events that shaped it`,
+        `• Surprising facts, major milestones, and turning points`,
+        `• Why this story still matters today and what to take away from it`,
+        ``,
+        `Chapters:`,
+        chapters,
+        ``,
+        `Enjoyed this video?`,
+        `• Hit Like to support ${ch}`,
+        `• Comment your thoughts and suggest the next topic you want to see`,
+        `• Subscribe to ${ch} and turn on notifications for fresh automated videos every single day!`,
+        ``,
+        `Published directly to ${ch} via AutoTube AI.`
+      ].join("\n");
+    }
+
+    function runDailyDemo() {
+      if (!requireAccount()) return;
+      if (!requireAccount()) return;
+      const t = I18N[state.lang];
+      if (!state.planName) {
+        showToast(t.needPlanToast);
+        state.tab = "account";
+        render();
+        return;
+      }
+      if (!state.ytConnected) {
+        showToast(t.needYtToast);
+        return;
+      }
+
+      const mode = document.getElementById("topicMode").value;
+      const customRaw = document.getElementById("customTopicInput").value.trim();
+      const pool = NICHE_TOPICS[mode] || NICHE_TOPICS.history;
+      const pickedTopic = mode === "custom" && customRaw
+        ? customRaw
+        : pool[state.jobs.length % pool.length];
+
+      const lang = document.getElementById("videoLang").value;
+      const duration = document.getElementById("videoDuration").value;
+      state.generating = true;
+      render();
+
+      const panel = document.getElementById("progressPanel");
+      const bar = document.getElementById("progressBar");
+      const label = document.getElementById("progressLabel");
+      const pct = document.getElementById("progressPct");
+      panel.classList.remove("hidden");
+
+      let step = 0;
+      clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        step += 1;
+        const percent = Math.min(100, step * 20);
+        bar.style.width = percent + "%";
+        pct.textContent = percent + "%";
+        label.textContent = t.stages[Math.min(step - 1, t.stages.length - 1)];
+
+        if (percent >= 100) {
+          clearInterval(progressTimer);
+          setTimeout(() => {
+            const safeTopic = escapeHtml(pickedTopic);
+            const slug = pickedTopic.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 16) || "trending";
+            const tk = TIKTOK_I18N[state.lang] || TIKTOK_I18N.en;
+            const nicheMode = document.getElementById("topicMode").value || "tech";
+            const viralTagsByNiche = {
+              tech: "#fyp #viral #tech #ai #future #learnontiktok #foryou",
+              finance: "#fyp #viral #money #finance #wealth #business #foryou",
+              sports: "#fyp #viral #football #sports #goals #trending #foryou",
+              history: "#fyp #viral #history #facts #storytime #didyouknow #foryou",
+              motivation: "#fyp #viral #motivation #mindset #success #dailyinspiration #foryou",
+              islam: "#fyp #viral #islam #islamicreminders #reminder #muslim #foryou",
+              entertainment: "#fyp #viral #top10 #trending #facts #mustwatch #foryou",
+              cooking: "#fyp #viral #food #cooking #recipe #viralrecipe #foryou",
+              travel: "#fyp #viral #travel #explore #wanderlust #trending #foryou"
+            };
+            const ttHashtags = `#${slug} ${viralTagsByNiche[nicheMode] || "#fyp #viral #foryou #trending #mustwatch"}`;
+            const ttTitle = `${tk.viralHookPrefix} ${safeTopic} 🔥`;
+            state.jobs.unshift({
+              id: String(Date.now()),
+              topic: safeTopic,
+              lang,
+              duration,
+              date: new Date().toLocaleDateString(),
+              seoTitle: `${safeTopic} (${duration} Min)`,
+              seoDesc: buildRichSeoDescription(pickedTopic, duration, state.ytChannel, lang),
+              hashtags: `#${slug} #youtube #dailyvideo #autotubeai`,
+              ttTitle,
+              ttHashtags
+            });
+            state.generating = false;
+            panel.classList.add("hidden");
+            bar.style.width = "0%";
+            saveState();
+            render();
+            showToast(t.createdToast);
+          }, 350);
+        }
+      }, 600);
+    }
+
+    document.getElementById("brandBtn").addEventListener("click", () => { state.tab = "home"; render(); });
+    document.getElementById("navCtaBtn").addEventListener("click", () => { state.tab = "account"; render(); });
+    document.getElementById("heroStartBtn").addEventListener("click", () => { state.tab = "dashboard"; render(); });
+    document.getElementById("managePlanBtn").addEventListener("click", () => { state.tab = "account"; render(); });
+    document.getElementById("langSelect").addEventListener("change", (e) => {
+      if (I18N[e.target.value]) {
+        state.lang = e.target.value;
+        saveState();
+        render();
+      }
+    });
+    document.querySelectorAll(".nav-btn, .nav-btn-m").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.tab = btn.getAttribute("data-tab");
+        render();
+      });
+    });
+    document.getElementById("topicMode").addEventListener("change", (e) => {
+      document.getElementById("customTopicWrap").classList.toggle("hidden", e.target.value !== "custom");
+    });
+    document.getElementById("saveScheduleBtn").addEventListener("click", () => {
+      const t = I18N[state.lang];
+      if (!state.planName) {
+        showToast(t.needPlanToast);
+        state.tab = "account";
+        render();
+        return;
+      }
+      if (!state.ytConnected) {
+        showToast(t.needYtToast);
+        return;
+      }
+      state.uploadTime = document.getElementById("uploadTime").value;
+      state.scheduleActive = true;
+      saveState();
+      render();
+      showToast(t.savedScheduleToast);
+    });
+    document.getElementById("runNowBtn").addEventListener("click", runDailyDemo);
+    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+    document.getElementById("modalOverlay").addEventListener("click", (e) => {
+      if (e.target.id === "modalOverlay") closeModal();
+    });
+    function normalizeYouTubeUrl(raw) {
+      let s = (raw || "").trim();
+      if (!s) return "";
+      if (s.startsWith("@")) {
+        s = "https://www.youtube.com/" + s;
+      } else if (!/^https?:\/\//i.test(s) && /^(www\.)?(youtube\.com|youtu\.be)\//i.test(s)) {
+        s = "https://" + s;
+      }
+      try {
+        const u = new URL(s);
+        const host = u.hostname.toLowerCase();
+        const isYt = host === "youtube.com" || host === "www.youtube.com" || host === "m.youtube.com" || host === "youtu.be";
+        if (!isYt || !u.pathname || u.pathname === "/") return "";
+        return u.toString();
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function deriveChannelName(urlStr) {
+      try {
+        const u = new URL(urlStr);
+        const seg = u.pathname.split("/").filter(Boolean).pop() || "YouTube Channel";
+        return decodeURIComponent(seg);
+      } catch (e) {
+        return "YouTube Channel";
+      }
+    }
+
+    function handleYtConnectClick() {
+      if (!requireAccount()) return;
+      const t = I18N[state.lang];
+      if (state.ytConnected) {
+        state.ytConnected = false;
+        state.ytChannel = "";
+        state.ytUrl = "";
+        state.ttConnected = false;
+        state.ttHandle = "";
+        state.ttUrl = "";
+        state.scheduleActive = false;
+        saveState();
+        render();
+        showToast(t.disconnectedToast);
+        return;
+      }
+      openModal(
+        t.connectModalTitle,
+        `<p style="margin-top:0;">${t.connectModalDesc}</p>
+         <label class="label">${t.ytLinkLabel}</label>
+         <input id="ytLinkInput" type="url" placeholder="${t.ytLinkPlaceholder}" value="${escapeHtml(state.ytUrl)}" class="input" required />
+         <p id="ytLinkErr" class="hidden" style="color:#fda4af;font-size:12px;margin:6px 0 0;">${t.ytLinkError}</p>
+         <label class="label" style="margin-top:12px;">${t.channelNameLabel}</label>
+         <input id="channelNameInput" type="text" placeholder="My YouTube Channel" value="${escapeHtml(state.ytChannel)}" class="input" />`,
+        [
+          { label: t.cancelBtn, cls: "btn btn-secondary btn-sm", onClick: closeModal },
+          { label: t.allowBtn, cls: "btn btn-red btn-sm", onClick: () => {
+            const linkEl = document.getElementById("ytLinkInput");
+            const errEl = document.getElementById("ytLinkErr");
+            const validUrl = normalizeYouTubeUrl(linkEl.value);
+            if (!validUrl) {
+              errEl.classList.remove("hidden");
+              linkEl.style.borderColor = "#fb7185";
+              linkEl.focus();
+              return;
+            }
+            errEl.classList.add("hidden");
+            const nameVal = document.getElementById("channelNameInput").value.trim() || deriveChannelName(validUrl);
+            state.ytConnected = true;
+            state.ytUrl = validUrl;
+            state.ytChannel = nameVal;
+            saveState();
+            closeModal();
+            if (!state.planName) {
+              state.tab = "account";
+            }
+            render();
+            showToast(t.connectedToast);
+          }}
+        ]
+      );
+      setTimeout(() => {
+        const el = document.getElementById("ytLinkInput");
+        if (el) el.focus();
+      }, 50);
+    }
+    document.getElementById("ytConnectBtn").addEventListener("click", handleYtConnectClick);
+    document.getElementById("ttConnectBtn").addEventListener("click", handleTtConnectClick);
+    document.getElementById("heroTtBtn").addEventListener("click", () => {
+      if (state.ttConnected && !state.planName) {
+        state.tab = "account";
+        render();
+        return;
+      }
+      handleTtConnectClick();
+    });
+    document.getElementById("heroYtBtn").addEventListener("click", () => {
+      if (state.ytConnected && !state.planName) {
+        state.tab = "account";
+        render();
+        return;
+      }
+      handleYtConnectClick();
+    });
+
+    document.getElementById("adminAddBtn").addEventListener("click", () => {
+      const t = I18N[state.lang];
+      const errEl = document.getElementById("adminErr");
+      const ap = ADMIN_PLATFORM_I18N[state.lang] || ADMIN_PLATFORM_I18N.en;
+      const nameEl = document.getElementById("adminNameInput");
+      const ytEl = document.getElementById("adminYtInput");
+      const ttEl = document.getElementById("adminTtInput");
+      const platEl = document.getElementById("adminPlatformSelect");
+      const vidEl = document.getElementById("adminVideosSelect");
+      const activeCount = state.freeUsers.filter(u => u.active).length;
+      if (activeCount >= MAX_FREE_USERS) {
+        errEl.textContent = t.adminFullErr;
+        errEl.classList.remove("hidden");
+        return;
+      }
+      const name = nameEl.value.trim();
+      const platform = platEl ? platEl.value : "both";
+      const validYt = (platform === "youtube" || platform === "both") ? normalizeYouTubeUrl(ytEl.value) : "";
+      const validTt = (platform === "tiktok" || platform === "both") ? normalizeTikTokUrl(ttEl.value) : "";
+      if (!name || ((platform === "both") && (!validYt || !validTt)) || ((platform === "youtube") && !validYt) || ((platform === "tiktok") && !validTt)) {
+        errEl.textContent = platform === "both" ? ap.errBoth : (platform === "tiktok" ? ap.errTt : ap.errYt);
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+      state.freeUsers.unshift({
+        id: "fu_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        name,
+        platform,
+        ytUrl: validYt,
+        ttUrl: validTt,
+        dailyVideos: Number(vidEl.value) || 2,
+        active: true,
+        createdAt: new Date().toISOString()
+      });
+      nameEl.value = "";
+      ytEl.value = "";
+      ttEl.value = "";
+      saveState();
+      renderAdmin();
+    });
+
+    function openAdminLock() {
+      state.tab = "admin";
+      document.getElementById("adminPinErr").classList.add("hidden");
+      render();
+      if (!state.adminUnlocked) {
+        setTimeout(() => {
+          const pinEl = document.getElementById("adminPinInput");
+          if (pinEl) pinEl.focus();
+        }, 50);
+      }
+    }
+
+    function tryUnlockAdmin() {
+      const pinEl = document.getElementById("adminPinInput");
+      const errEl = document.getElementById("adminPinErr");
+      if (pinEl.value.trim() === state.adminPin) {
+        state.adminUnlocked = true;
+        pinEl.value = "";
+        errEl.classList.add("hidden");
+        renderAdmin();
+      } else {
+        errEl.classList.remove("hidden");
+        pinEl.value = "";
+        pinEl.focus();
+      }
+    }
+
+    document.getElementById("secretAdminBtn").addEventListener("click", openAdminLock);
+    document.getElementById("adminUnlockBtn").addEventListener("click", tryUnlockAdmin);
+    document.getElementById("adminPinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tryUnlockAdmin();
+    });
+    document.getElementById("adminBackBtn").addEventListener("click", () => {
+      state.tab = "home";
+      render();
+    });
+    document.getElementById("adminLockBtn").addEventListener("click", () => {
+      state.adminUnlocked = false;
+      state.tab = "home";
+      render();
+    });
+    document.getElementById("adminSavePinBtn").addEventListener("click", () => {
+      const np = document.getElementById("adminNewPinInput");
+      const val = np.value.trim();
+      if (val.length < 4) {
+        showToast("PIN must be at least 4 digits.");
+        return;
+      }
+      state.adminPin = val;
+      np.value = "";
+      saveState();
+      showToast("Admin PIN updated!");
+    });
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        openAdminLock();
+      }
+    });
+    if (window.location.hash === "#admin") {
+      state.tab = "admin";
+    }
+
+    document.getElementById("footerAboutBtn").addEventListener("click", () => {
+      state.tab = "about";
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("aboutBackBtn").addEventListener("click", () => {
+      state.tab = "home";
+      render();
+    });
+    document.getElementById("aboutStartBtn").addEventListener("click", () => {
+      if (state.ytConnected && !state.planName) {
+        state.tab = "account";
+        render();
+        return;
+      }
+      handleYtConnectClick();
+    });
+    document.getElementById("aboutPriceBtn").addEventListener("click", () => {
+      state.tab = "account";
+      render();
+    });
+
+    document.getElementById("navAccountBtn").addEventListener("click", () => {
+      state.tab = "account";
+      render();
+    });
+    document.getElementById("authTabLogin").addEventListener("click", () => {
+      state.authMode = "login";
+      document.getElementById("loginErr").classList.add("hidden");
+      renderAccount();
+    });
+    document.getElementById("authTabSignup").addEventListener("click", () => {
+      state.authMode = "signup";
+      document.getElementById("signupErr").classList.add("hidden");
+      renderAccount();
+    });
+    document.getElementById("signupSubmitBtn").addEventListener("click", () => {
+      const name = document.getElementById("signupName").value.trim();
+      const email = document.getElementById("signupEmail").value.trim().toLowerCase();
+      const password = document.getElementById("signupPassword").value;
+      const ytRaw = document.getElementById("signupYt").value.trim();
+      const errEl = document.getElementById("signupErr");
+      if (!name || !email || !email.includes("@") || password.length < 6) {
+        errEl.textContent = state.lang === "so"
+          ? "Fadlan geli magac, email sax ah, iyo password (ugu yaraan 6 xaraf)."
+          : "Please enter your name, a valid email, and a password (6+ characters).";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (state.accounts.some(a => a.email.toLowerCase() === email)) {
+        errEl.textContent = state.lang === "so"
+          ? "Email-kan hore ayaa loo diiwaangeliyay. Fadlan gal (Log In)."
+          : "This email is already registered. Please log in instead.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      let ytUrl = "";
+      if (ytRaw) {
+        ytUrl = normalizeYouTubeUrl(ytRaw);
+        if (!ytUrl) {
+          errEl.textContent = state.lang === "so"
+            ? "Link-ga YouTube-ka sax ma aha."
+            : "Please enter a valid YouTube channel link.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+      }
+      errEl.classList.add("hidden");
+      state.accounts.push({ name, email, password, ytUrl });
+      state.currentUserEmail = email;
+      if (ytUrl) {
+        state.ytUrl = ytUrl;
+        state.ytChannel = deriveChannelName(ytUrl);
+        state.ytConnected = true;
+      }
+      document.getElementById("signupName").value = "";
+      document.getElementById("signupEmail").value = "";
+      document.getElementById("signupPassword").value = "";
+      document.getElementById("signupYt").value = "";
+      saveState();
+      render();
+      showToast(state.lang === "so" ? "Profile-kaaga waa la sameeyay!" : "Profile created & signed in!");
+    });
+    document.getElementById("loginSubmitBtn").addEventListener("click", () => {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      const errEl = document.getElementById("loginErr");
+      const found = state.accounts.find(a => a.email.toLowerCase() === email && a.password === password);
+      if (!found) {
+        errEl.textContent = state.lang === "so"
+          ? "Email ama password waa khalad."
+          : "Invalid email or password.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+      state.currentUserEmail = found.email;
+      document.getElementById("loginEmail").value = "";
+      document.getElementById("loginPassword").value = "";
+      saveState();
+      render();
+      showToast(state.lang === "so" ? "Waad soo gashay!" : "Welcome back!");
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      state.currentUserEmail = "";
+      state.authMode = "login";
+      saveState();
+      render();
+      showToast(state.lang === "so" ? "Waad ka baxday." : "Logged out.");
+    });
+    document.getElementById("saveProfileBtn").addEventListener("click", () => {
+      const user = getCurrentUser();
+      if (!user) return;
+      const name = document.getElementById("editProfileName").value.trim();
+      const ytRaw = document.getElementById("editProfileYt").value.trim();
+      const errEl = document.getElementById("profileErr");
+      if (!name) {
+        errEl.textContent = state.lang === "so" ? "Magaca ma banaanaan karo." : "Name cannot be empty.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (ytRaw) {
+        const valid = normalizeYouTubeUrl(ytRaw);
+        if (!valid) {
+          errEl.textContent = state.lang === "so" ? "Link-ga YouTube-ka sax ma aha." : "Invalid YouTube channel link.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        user.ytUrl = valid;
+        state.ytUrl = valid;
+        state.ytChannel = deriveChannelName(valid);
+        state.ytConnected = true;
+      } else {
+        user.ytUrl = "";
+      }
+      user.name = name;
+      errEl.classList.add("hidden");
+      saveState();
+      render();
+      showToast(state.lang === "so" ? "Profile-ka waa la kaydiyay!" : "Profile updated!");
+    });
+    document.getElementById("profileGoDashBtn").addEventListener("click", () => {
+      state.tab = "dashboard";
+      render();
+    });
+
+    function openLegalDoc(docKey) {
+      state.legalDoc = docKey;
+      state.tab = "legal";
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.getElementById("footerPrivacyBtn").addEventListener("click", () => openLegalDoc("privacy"));
+    document.getElementById("footerTermsBtn").addEventListener("click", () => openLegalDoc("terms"));
+    document.getElementById("legalBackBtn").addEventListener("click", () => {
+      state.tab = "home";
+      render();
+    });
+    document.querySelectorAll(".legal-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        openLegalDoc(btn.getAttribute("data-legal"));
+      });
+    });
+
+    function checkScheduledDeletion() {
+      if (state.deleteAfter && Date.now() >= new Date(state.deleteAfter).getTime()) {
+        state.planName = "";
+        state.ytConnected = false;
+        state.ytChannel = "";
+        state.ytUrl = "";
+        state.scheduleActive = false;
+        state.jobs = [];
+        state.canceledAt = "";
+        state.deleteAfter = "";
+        if (state.currentUserEmail) {
+          state.accounts = state.accounts.filter(a => a.email.toLowerCase() !== state.currentUserEmail.toLowerCase());
+          state.currentUserEmail = "";
+        }
+        saveState();
+      }
+    }
+
+    const CANCEL_I18N = {
+      en: {
+        cancelBtn: "Cancel Subscription (Auto-Delete Data in 30 Days)",
+        undoBtn: "Keep My Data / Undo Cancel",
+        warnFmt: "Subscription canceled. Your data will be automatically deleted on {date} ({days} days remaining).",
+        modalTitle: "Cancel Your Subscription?",
+        modalDesc: "After canceling, your account data and YouTube connection will be automatically deleted in <strong>30 days</strong>. You can undo this within 30 days to keep your data.",
+        keepBtn: "Keep Plan",
+        confirmBtn: "Yes, Cancel",
+        toastCancel: "Canceled — data scheduled for auto-deletion in 30 days.",
+        toastUndo: "Cancellation undone — your data is safe!"
+      },
+      so: {
+        cancelBtn: "Jooji Qorshaha (Xogta 30 Maalmood Ka Dib Waa La Tirtirayaa)",
+        undoBtn: "Hayso Xogtayda / Dib U Shid",
+        warnFmt: "Qorshaha waa la joojiyay. Xogtaada si toos ah ayaa loo tirtiri doonaa {date} ({days} maalmood ayaa haray).",
+        modalTitle: "Jooji Qorshahaaga?",
+        modalDesc: "Markaad xaqiijiso joojinta, xogtaada iyo xiriirka YouTube-kaaga waxaa si toos ah loo tirtiri doonaa <strong>30 maalmood</strong> ka dib. Waad ka noqon kartaa 30-kaas maalmood gudahood.",
+        keepBtn: "Ha Joojin",
+        confirmBtn: "Haa, Jooji",
+        toastCancel: "Qorshaha waa la joojiyay — xogta 30 maalmood ka dib waa la tirtirayaa.",
+        toastUndo: "Waad ka noqotay joojinta! Xogtaada waa la hayaa."
+      },
+      ar: {
+        cancelBtn: "إلغاء الاشتراك (حذف البيانات تلقائياً بعد 30 يوماً)",
+        undoBtn: "الاحتفاظ ببياناتي / تراجع",
+        warnFmt: "تم إلغاء الاشتراك. سيتم حذف بياناتك تلقائياً في {date} (متبقي {days} يوم).",
+        modalTitle: "هل تريد إلغاء الاشتراك؟",
+        modalDesc: "بعد الإلغاء سيتم حذف بيانات حسابك وربط يوتيوب تلقائياً خلال <strong>30 يوماً</strong>. يمكنك التراجع خلال هذه الفترة.",
+        keepBtn: "إبقاء الخطة",
+        confirmBtn: "نعم، إلغاء",
+        toastCancel: "تم الإلغاء — سيتم حذف البيانات تلقائياً بعد 30 يوماً.",
+        toastUndo: "تم التراجع عن الإلغاء — بياناتك محفوظة!"
+      },
+      es: {
+        cancelBtn: "Cancelar Suscripción (Eliminar Datos en 30 Días)",
+        undoBtn: "Conservar Mis Datos / Deshacer",
+        warnFmt: "Suscripción cancelada. Tus datos se eliminarán automáticamente el {date} (quedan {days} días).",
+        modalTitle: "¿Cancelar tu Suscripción?",
+        modalDesc: "Después de cancelar, tus datos y conexión de YouTube se eliminarán automáticamente en <strong>30 días</strong>. Puedes deshacerlo dentro de ese plazo.",
+        keepBtn: "Mantener Plan",
+        confirmBtn: "Sí, Cancelar",
+        toastCancel: "Cancelado — datos programados para eliminarse en 30 días.",
+        toastUndo: "Cancelación revertida — ¡tus datos están seguros!"
+      },
+      fr: {
+        cancelBtn: "Annuler l'Abonnement (Suppression dans 30 Jours)",
+        undoBtn: "Garder Mes Données / Annuler",
+        warnFmt: "Abonnement annulé. Vos données seront supprimées automatiquement le {date} ({days} jours restants).",
+        modalTitle: "Annuler votre Abonnement ?",
+        modalDesc: "Après annulation, vos données et votre connexion YouTube seront supprimées automatiquement sous <strong>30 jours</strong>.",
+        keepBtn: "Garder l'Offre",
+        confirmBtn: "Oui, Annuler",
+        toastCancel: "Annulé — suppression automatique prévue dans 30 jours.",
+        toastUndo: "Annulation annulée — vos données sont conservées !"
+      }
+    };
+
+    document.getElementById("cancelSubBtn").addEventListener("click", () => {
+      const cx = CANCEL_I18N[state.lang] || CANCEL_I18N.en;
+      openModal(
+        cx.modalTitle,
+        `<p style="margin-top:0;">${cx.modalDesc}</p>`,
+        [
+          { label: cx.keepBtn, cls: "btn btn-secondary btn-sm", onClick: closeModal },
+          { label: cx.confirmBtn, cls: "btn btn-red btn-sm", onClick: () => {
+            const now = new Date();
+            const del = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+            state.canceledAt = now.toISOString();
+            state.deleteAfter = del.toISOString();
+            state.scheduleActive = false;
+            saveState();
+            closeModal();
+            render();
+            showToast(cx.toastCancel);
+          }}
+        ]
+      );
+    });
+
+    document.getElementById("reactivateSubBtn").addEventListener("click", () => {
+      const cx = CANCEL_I18N[state.lang] || CANCEL_I18N.en;
+      state.canceledAt = "";
+      state.deleteAfter = "";
+      saveState();
+      render();
+      showToast(cx.toastUndo);
+    });
+
+    document.getElementById("adminPlatformSelect").addEventListener("change", syncAdminPlatformFields);
+    document.getElementById("adminGenVipBtn").addEventListener("click", () => {
+      const inp = document.getElementById("adminVipCustomInput");
+      let code = inp.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+      if (!code) {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let r = "";
+        for (let i = 0; i < 4; i++) r += chars[Math.floor(Math.random() * chars.length)];
+        code = "VIP-" + r;
+      }
+      if (!state.vipCodes.some(v => v.code === code)) {
+        state.vipCodes.unshift({ code, usedBy: "", createdAt: new Date().toISOString() });
+      }
+      inp.value = "";
+      saveState();
+      renderAdmin();
+      copyText(code);
+    });
+
+    document.getElementById("submitFreeCodeBtn").addEventListener("click", () => {
+      const user = getCurrentUser();
+      if (!user) {
+        requireAccount();
+        return;
+      }
+      const apr = APPROVAL_I18N[state.lang] || APPROVAL_I18N.en;
+      const t = I18N[state.lang];
+      const codeEl = document.getElementById("freeCodeInput");
+      const errEl = document.getElementById("freeCodeErr");
+      const code = codeEl.value.trim().toUpperCase();
+      if (!code) {
+        errEl.textContent = apr.err;
+        errEl.classList.remove("hidden");
+        return;
+      }
+      const foundCode = state.vipCodes.find(v => v.code === code && !v.usedBy);
+      if (!foundCode) {
+        errEl.textContent = apr.invalidErr;
+        errEl.classList.remove("hidden");
+        return;
+      }
+      const activeCount = state.freeUsers.filter(u => u.active).length;
+      if (activeCount >= MAX_FREE_USERS) {
+        errEl.textContent = t.adminFullErr;
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+      foundCode.usedBy = user.email;
+      const plat = (state.ytConnected && state.ttConnected) ? "both" : (state.ttConnected ? "tiktok" : "youtube");
+      const existing = state.freeUsers.find(u => u.email && u.email.toLowerCase() === user.email.toLowerCase());
+      if (existing) {
+        existing.code = code;
+        existing.pending = false;
+        existing.active = true;
+        existing.platform = plat;
+        existing.ytUrl = state.ytUrl || existing.ytUrl || "";
+        existing.ttUrl = state.ttUrl || existing.ttUrl || "";
+      } else {
+        state.freeUsers.unshift({
+          id: "vip_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          name: user.name,
+          email: user.email,
+          code,
+          platform: plat,
+          ytUrl: state.ytUrl || "",
+          ttUrl: state.ttUrl || "",
+          dailyVideos: 2,
+          pending: false,
+          active: true,
+          createdAt: new Date().toISOString()
+        });
+      }
+      state.planName = "Free VIP Access";
+      codeEl.value = "";
+      saveState();
+      render();
+      showToast(apr.sentToast);
+    });
+
+        checkScheduledDeletion();
+    render();
+  </script>
+</body>
+</html>
