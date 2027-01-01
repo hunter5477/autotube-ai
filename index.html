@@ -3115,7 +3115,7 @@
           const modeEl = document.getElementById("topicMode");
           const topic = (customEl && customEl.value.trim()) || (modeEl && modeEl.value) || "World History Documentary";
           const plat = (state.ytConnected && state.ttConnected) ? "both" : (state.ttConnected ? "tiktok" : "youtube");
-          await supaFetch("/rest/v1/video_jobs", {
+          const jobRes = await supaFetch("/rest/v1/video_jobs", {
             method: "POST",
             headers: { "Prefer": "return=representation" },
             body: JSON.stringify({
@@ -3125,6 +3125,11 @@
               status: "queued"
             })
           });
+          if (jobRes && jobRes.ok) {
+            await supaFetch("/functions/v1/trigger-worker", {
+              method: "POST"
+            });
+          }
         } catch (e) {}
       }
       runDailyDemo();
