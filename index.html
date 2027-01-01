@@ -1880,6 +1880,8 @@
 
     const SUPABASE_URL = "https://rpecxqczrkfxtexeiiin.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Aa7CjOfqhFkbqh5lz9aKRQ_sIEBoPIW";
+    const GOOGLE_CLIENT_ID = "932462339242-vhpbhd21n0hpmpj9s5ol6k3ghu6sr4sj.apps.googleusercontent.com";
+    const YT_OAUTH_REDIRECT_URI = `${SUPABASE_URL}/functions/v1/youtube-oauth`;
     const API_BASE_URL = "http://127.0.0.1:8000";
     const SUPA_SESSION_KEY = "autotube_supa_session_v1";
 
@@ -3176,6 +3178,20 @@
         showToast(t.disconnectedToast);
         return;
       }
+      const sess = loadSupaSession();
+      if (sess && sess.user && sess.user.id && GOOGLE_CLIENT_ID) {
+        const params = new URLSearchParams({
+          client_id: GOOGLE_CLIENT_ID,
+          redirect_uri: YT_OAUTH_REDIRECT_URI,
+          response_type: "code",
+          scope: "https://www.googleapis.com/auth/youtube.upload",
+          access_type: "offline",
+          prompt: "consent",
+          state: sess.user.id
+        });
+        window.location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + params.toString();
+        return;
+      }
       openModal(
         t.connectModalTitle,
         `<p style="margin-top:0;">${t.connectModalDesc}</p>
@@ -3754,7 +3770,34 @@
       }
     });
 
-        checkScheduledDeletion();
+    try {
+      const ytParams = new URLSearchParams(window.location.search);
+      const ytStatus = ytParams.get("youtube");
+      if (ytStatus === "connected") {
+        state.ytConnected = true;
+        if (!state.ytChannel) state.ytChannel = "YouTube Connected";
+        saveState();
+        ytParams.delete("youtube");
+        const cleanQs = ytParams.toString();
+        window.history.replaceState({}, document.title, window.location.pathname + (cleanQs ? "?" + cleanQs : "") + window.location.hash);
+        setTimeout(() => {
+          showToast(state.lang === "so"
+            ? "YouTube-kaaga si guul leh ayaa loogu xiray AutoTube AI!"
+            : "Your YouTube channel is now connected to AutoTube AI!");
+        }, 300);
+      } else if (ytStatus === "error") {
+        ytParams.delete("youtube");
+        const cleanQs = ytParams.toString();
+        window.history.replaceState({}, document.title, window.location.pathname + (cleanQs ? "?" + cleanQs : "") + window.location.hash);
+        setTimeout(() => {
+          showToast(state.lang === "so"
+            ? "Xiriirka YouTube wuu fashilmay. Fadlan mar kale isku day."
+            : "YouTube connection failed. Please try again.");
+        }, 300);
+      }
+    } catch (e) {}
+
+    checkScheduledDeletion();
     render();
   </script>
 </body>
