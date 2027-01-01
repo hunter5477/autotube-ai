@@ -664,7 +664,7 @@
             <button id="signupSubmitBtn" class="btn btn-primary w-full" style="margin-top:16px;">Create Profile</button>
           </div>
 
-          <p id="authNote" style="font-size:11.5px;color:#64748b;text-align:center;margin:16px 0 0;">Demo preview: profiles are saved locally in this browser. Live site connects to Supabase Auth.</p>
+          <p id="authNote" style="font-size:11.5px;color:#64748b;text-align:center;margin:16px 0 0;">Connected to Supabase Auth & AutoTube AI Invite-Only (max 100 users).</p>
         </div>
 
         <!-- Logged In Profile -->
@@ -1878,6 +1878,77 @@
       });
     }
 
+    const SUPABASE_URL = "https://rpecxqczrkfxtexeiiin.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Aa7CjOfqhFkbqh5lz9aKRQ_sIEBoPIW";
+    const API_BASE_URL = "http://127.0.0.1:8000";
+    const SUPA_SESSION_KEY = "autotube_supa_session_v1";
+
+    function loadSupaSession() {
+      try {
+        const raw = localStorage.getItem(SUPA_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    function saveSupaSession(sess) {
+      try {
+        if (sess) localStorage.setItem(SUPA_SESSION_KEY, JSON.stringify(sess));
+        else localStorage.removeItem(SUPA_SESSION_KEY);
+      } catch (e) {}
+    }
+    async function supaFetch(endpoint, options = {}) {
+      const sess = loadSupaSession();
+      const headers = {
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      };
+      if (sess && sess.access_token && !headers.Authorization) {
+        headers.Authorization = `Bearer ${sess.access_token}`;
+      }
+      return fetch(`${SUPABASE_URL}${endpoint}`, { ...options, headers });
+    }
+    function syncLocalProfile(userObj, profileRow, ytUrl = "") {
+      const email = (userObj.email || "").toLowerCase();
+      const name = (profileRow && profileRow.full_name) || (userObj.user_metadata && userObj.user_metadata.full_name) || email.split("@")[0];
+      const existing = state.accounts.find(a => a.email.toLowerCase() === email);
+      if (existing) {
+        existing.name = name;
+        if (ytUrl) existing.ytUrl = ytUrl;
+      } else {
+        state.accounts.push({ name, email, password: "", ytUrl: ytUrl || (userObj.user_metadata && userObj.user_metadata.yt_url) || "" });
+      }
+      state.currentUserEmail = email;
+      if (ytUrl) {
+        state.ytUrl = ytUrl;
+        state.ytChannel = deriveChannelName(ytUrl);
+        state.ytConnected = true;
+      }
+      if (profileRow && profileRow.invite_code && profileRow.status === "active") {
+        state.planName = "Free VIP Access";
+        const fu = state.freeUsers.find(u => u.email && u.email.toLowerCase() === email);
+        if (fu) {
+          fu.code = profileRow.invite_code;
+          fu.active = true;
+          fu.pending = false;
+        } else {
+          state.freeUsers.unshift({
+            id: "vip_" + (userObj.id || Date.now()),
+            name,
+            email,
+            code: profileRow.invite_code,
+            platform: (state.ytConnected && state.ttConnected) ? "both" : (state.ttConnected ? "tiktok" : "youtube"),
+            ytUrl: state.ytUrl || "",
+            ttUrl: state.ttUrl || "",
+            dailyVideos: 2,
+            pending: false,
+            active: true,
+            createdAt: new Date().toISOString()
+          });
+        }
+      }
+    }
     const MAX_FREE_USERS = 100;
 
     const ABOUT_CONTENT = {
@@ -2103,7 +2174,7 @@
         tabSignup: "Create Account",
         loginBtn: "Log In",
         signupBtn: "Create Profile",
-        note: "Demo preview: profiles are saved locally in this browser. Live site connects to Supabase Auth.",
+        note: "Connected to Supabase Auth & AutoTube AI Invite-Only (max 100 users).",
         notSub: "Not Subscribed",
         notConn: "Not Connected",
         conn: "Connected",
@@ -3253,23 +3324,17 @@
       document.getElementById("signupErr").classList.add("hidden");
       renderAccount();
     });
-    document.getElementById("signupSubmitBtn").addEventListener("click", () => {
+    document.getElementById("signupSubmitBtn").addEventListener("click", async () => {
       const name = document.getElementById("signupName").value.trim();
       const email = document.getElementById("signupEmail").value.trim().toLowerCase();
       const password = document.getElementById("signupPassword").value;
       const ytRaw = document.getElementById("signupYt").value.trim();
       const errEl = document.getElementById("signupErr");
+      const btn = document.getElementById("signupSubmitBtn");
       if (!name || !email || !email.includes("@") || password.length < 6) {
         errEl.textContent = state.lang === "so"
           ? "Fadlan geli magac, email sax ah, iyo password (ugu yaraan 6 xaraf)."
           : "Please enter your name, a valid email, and a password (6+ characters).";
-        errEl.classList.remove("hidden");
-        return;
-      }
-      if (state.accounts.some(a => a.email.toLowerCase() === email)) {
-        errEl.textContent = state.lang === "so"
-          ? "Email-kan hore ayaa loo diiwaangeliyay. Fadlan gal (Log In)."
-          : "This email is already registered. Please log in instead.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -3285,43 +3350,99 @@
         }
       }
       errEl.classList.add("hidden");
-      state.accounts.push({ name, email, password, ytUrl });
-      state.currentUserEmail = email;
-      if (ytUrl) {
-        state.ytUrl = ytUrl;
-        state.ytChannel = deriveChannelName(ytUrl);
-        state.ytConnected = true;
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+          method: "POST",
+          headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, data: { full_name: name, yt_url: ytUrl } })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.msg || data.error_description || data.message || "Signup failed.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        if (data.access_token && data.user) {
+          saveSupaSession({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user });
+          syncLocalProfile(data.user, null, ytUrl);
+          saveState();
+          render();
+          showToast(state.lang === "so" ? "Profile-kaaga waa la sameeyay!" : "Profile created & signed in!");
+        } else {
+          errEl.textContent = state.lang === "so"
+            ? "Account-ka waa la abuuray! Fadlan email-kaaga ka xaqiiji (confirm), kadibna Log In ku samee."
+            : "Account created! Please confirm your email inbox, then log in.";
+          errEl.style.color = "#6ee7b7";
+          errEl.classList.remove("hidden");
+          state.authMode = "login";
+        }
+        document.getElementById("signupName").value = "";
+        document.getElementById("signupEmail").value = "";
+        document.getElementById("signupPassword").value = "";
+        document.getElementById("signupYt").value = "";
+      } catch (err) {
+        errEl.textContent = state.lang === "so"
+          ? "Internet ama Supabase lama gaari karo hadda. Isku day mar kale."
+          : "Could not reach Supabase right now. Please try again.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
       }
-      document.getElementById("signupName").value = "";
-      document.getElementById("signupEmail").value = "";
-      document.getElementById("signupPassword").value = "";
-      document.getElementById("signupYt").value = "";
-      saveState();
-      render();
-      showToast(state.lang === "so" ? "Profile-kaaga waa la sameeyay!" : "Profile created & signed in!");
     });
-    document.getElementById("loginSubmitBtn").addEventListener("click", () => {
+    document.getElementById("loginSubmitBtn").addEventListener("click", async () => {
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value;
       const errEl = document.getElementById("loginErr");
-      const found = state.accounts.find(a => a.email.toLowerCase() === email && a.password === password);
-      if (!found) {
-        errEl.textContent = state.lang === "so"
-          ? "Email ama password waa khalad."
-          : "Invalid email or password.";
+      const btn = document.getElementById("loginSubmitBtn");
+      if (!email || !password) {
+        errEl.textContent = state.lang === "so" ? "Fadlan geli email iyo password." : "Please enter your email and password.";
         errEl.classList.remove("hidden");
         return;
       }
       errEl.classList.add("hidden");
-      state.currentUserEmail = found.email;
-      document.getElementById("loginEmail").value = "";
-      document.getElementById("loginPassword").value = "";
-      saveState();
-      render();
-      showToast(state.lang === "so" ? "Waad soo gashay!" : "Welcome back!");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.access_token) {
+          errEl.textContent = data.error_description || data.msg || (state.lang === "so" ? "Email ama password waa khalad." : "Invalid email or password.");
+          errEl.classList.remove("hidden");
+          return;
+        }
+        saveSupaSession({ access_token: data.access_token, refresh_token: data.refresh_token, user: data.user });
+        let profileRow = null;
+        try {
+          const pRes = await supaFetch(`/rest/v1/profiles?id=eq.${data.user.id}&select=*`);
+          if (pRes.ok) {
+            const rows = await pRes.json();
+            if (Array.isArray(rows) && rows.length) profileRow = rows[0];
+          }
+        } catch (e) {}
+        syncLocalProfile(data.user, profileRow);
+        document.getElementById("loginEmail").value = "";
+        document.getElementById("loginPassword").value = "";
+        saveState();
+        render();
+        showToast(state.lang === "so" ? "Waad soo gashay!" : "Welcome back!");
+      } catch (err) {
+        errEl.textContent = state.lang === "so"
+          ? "Supabase lama gaari karo hadda. Isku day mar kale."
+          : "Could not reach Supabase right now. Please try again.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
     });
-    document.getElementById("logoutBtn").addEventListener("click", () => {
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      try { await supaFetch("/auth/v1/logout", { method: "POST" }); } catch (e) {}
+      saveSupaSession(null);
       state.currentUserEmail = "";
+      state.planName = "";
       state.authMode = "login";
       saveState();
       render();
@@ -3507,65 +3628,78 @@
       copyText(code);
     });
 
-    document.getElementById("submitFreeCodeBtn").addEventListener("click", () => {
+    document.getElementById("submitFreeCodeBtn").addEventListener("click", async () => {
       const user = getCurrentUser();
       if (!user) {
         requireAccount();
         return;
       }
       const apr = APPROVAL_I18N[state.lang] || APPROVAL_I18N.en;
-      const t = I18N[state.lang];
       const codeEl = document.getElementById("freeCodeInput");
       const errEl = document.getElementById("freeCodeErr");
+      const btn = document.getElementById("submitFreeCodeBtn");
       const code = codeEl.value.trim().toUpperCase();
       if (!code) {
         errEl.textContent = apr.err;
         errEl.classList.remove("hidden");
         return;
       }
-      const foundCode = state.vipCodes.find(v => v.code === code && !v.usedBy);
-      if (!foundCode) {
-        errEl.textContent = apr.invalidErr;
-        errEl.classList.remove("hidden");
-        return;
-      }
-      const activeCount = state.freeUsers.filter(u => u.active).length;
-      if (activeCount >= MAX_FREE_USERS) {
-        errEl.textContent = t.adminFullErr;
+      const sess = loadSupaSession();
+      if (!sess || !sess.access_token) {
+        errEl.textContent = state.lang === "so"
+          ? "Fadlan marka hore dib u soo gal (Log In) si koodhkaagu ugu xirmo Supabase."
+          : "Please log in again so your invite code verifies with Supabase.";
         errEl.classList.remove("hidden");
         return;
       }
       errEl.classList.add("hidden");
-      foundCode.usedBy = user.email;
-      const plat = (state.ytConnected && state.ttConnected) ? "both" : (state.ttConnected ? "tiktok" : "youtube");
-      const existing = state.freeUsers.find(u => u.email && u.email.toLowerCase() === user.email.toLowerCase());
-      if (existing) {
-        existing.code = code;
-        existing.pending = false;
-        existing.active = true;
-        existing.platform = plat;
-        existing.ytUrl = state.ytUrl || existing.ytUrl || "";
-        existing.ttUrl = state.ttUrl || existing.ttUrl || "";
-      } else {
-        state.freeUsers.unshift({
-          id: "vip_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-          name: user.name,
-          email: user.email,
-          code,
-          platform: plat,
-          ytUrl: state.ytUrl || "",
-          ttUrl: state.ttUrl || "",
-          dailyVideos: 2,
-          pending: false,
-          active: true,
-          createdAt: new Date().toISOString()
+      btn.disabled = true;
+      try {
+        const res = await supaFetch("/rest/v1/rpc/redeem_invite_code", {
+          method: "POST",
+          body: JSON.stringify({ p_code: code })
         });
+        const data = await res.json();
+        if (!res.ok || !data || !data.ok) {
+          errEl.textContent = (data && (data.error || data.message)) || apr.invalidErr;
+          errEl.classList.remove("hidden");
+          return;
+        }
+        const plat = data.platform || "both";
+        const existing = state.freeUsers.find(u => u.email && u.email.toLowerCase() === user.email.toLowerCase());
+        if (existing) {
+          existing.code = data.code || code;
+          existing.pending = false;
+          existing.active = true;
+          existing.platform = plat;
+        } else {
+          state.freeUsers.unshift({
+            id: "vip_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+            name: user.name,
+            email: user.email,
+            code: data.code || code,
+            platform: plat,
+            ytUrl: state.ytUrl || "",
+            ttUrl: state.ttUrl || "",
+            dailyVideos: 2,
+            pending: false,
+            active: true,
+            createdAt: new Date().toISOString()
+          });
+        }
+        state.planName = "Free VIP Access";
+        codeEl.value = "";
+        saveState();
+        render();
+        showToast(apr.sentToast);
+      } catch (err) {
+        errEl.textContent = state.lang === "so"
+          ? "Supabase lama gaari karo hadda. Isku day mar kale."
+          : "Could not reach Supabase right now. Please try again.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
       }
-      state.planName = "Free VIP Access";
-      codeEl.value = "";
-      saveState();
-      render();
-      showToast(apr.sentToast);
     });
 
         checkScheduledDeletion();
