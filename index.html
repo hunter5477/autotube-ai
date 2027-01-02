@@ -477,9 +477,16 @@
             <div>
               <label id="timeLabel" for="uploadTime" class="label"></label>
               <select id="uploadTime" class="select">
+                <option value="09:00 UTC">09:00 UTC (11:00 AM EET / 12:00 PM EAT)</option>
                 <option value="12:00 UTC">12:00 UTC (2:00 PM EET / 3:00 PM EAT)</option>
                 <option value="15:00 UTC">15:00 UTC (5:00 PM EET / 6:00 PM EAT)</option>
                 <option value="18:00 UTC">18:00 UTC (8:00 PM EET / 9:00 PM EAT)</option>
+              </select>
+              <label id="timeLabel2" for="uploadTime2" class="label" style="margin-top:10px;">Video #2 Daily Time</label>
+              <select id="uploadTime2" class="select">
+                <option value="15:00 UTC">15:00 UTC (5:00 PM EET / 6:00 PM EAT)</option>
+                <option value="18:00 UTC" selected>18:00 UTC (8:00 PM EET / 9:00 PM EAT)</option>
+                <option value="21:00 UTC">21:00 UTC (11:00 PM EET / 12:00 AM EAT)</option>
               </select>
             </div>
           </div>
@@ -512,6 +519,10 @@
               <div id="statScheduleLabel" class="stat-label"></div>
               <div id="statScheduleValue" class="stat-value" style="color:#2dd4bf;">Off</div>
             </div>
+          </div>
+          <div id="dailyQuotaCard" style="margin-top:12px;padding:10px 14px;border-radius:10px;background:rgba(15,23,42,0.7);border:1px solid rgba(45,212,191,0.25);font-size:13px;font-weight:600;color:#e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+            <span id="dailyQuotaText">Today: 0 / 2 videos uploaded</span>
+            <span id="dailyQuotaPill" style="font-size:11.5px;padding:3px 9px;border-radius:999px;background:rgba(148,163,184,0.2);color:#cbd5e1;">2 left</span>
           </div>
           <div id="simpleNote" class="note-box"></div>
           <button id="managePlanBtn" class="btn btn-amber-outline w-full"></button>
@@ -1780,7 +1791,14 @@
 
       document.getElementById("autoTitle").textContent = t.autoTitle;
       const autoBadge = document.getElementById("autoStatusBadge");
-      autoBadge.textContent = state.scheduleActive ? t.autoOn : t.autoOff;
+      if (state.scheduleActive) {
+        const extra = state.savedNiche
+          ? ` • ${state.savedNiche}${state.savedDuration ? " (" + state.savedDuration + "m)" : ""}`
+          : "";
+        autoBadge.textContent = t.autoOn + extra;
+      } else {
+        autoBadge.textContent = t.autoOff;
+      }
       autoBadge.classList.toggle("active", state.scheduleActive);
 
       document.getElementById("modeLabel").textContent = t.modeLabel;
@@ -1800,8 +1818,34 @@
       document.getElementById("statPlanValue").textContent = state.planName || t.planFree;
       document.getElementById("statPlanValue").style.color = state.planName ? "#6ee7b7" : "#fbbf24";
       document.getElementById("statScheduleLabel").textContent = t.statScheduleLabel;
-      document.getElementById("statScheduleValue").textContent = state.scheduleActive ? state.uploadTime : t.schedOff;
-      document.getElementById("statScheduleValue").style.color = state.scheduleActive ? "#2dd4bf" : "#94a3b8";
+      const t2El = document.getElementById("uploadTime2");
+      if (t2El) {
+        if (!state.uploadTime2) state.uploadTime2 = "18:00 UTC";
+        t2El.value = state.uploadTime2;
+      }
+      const tl2 = document.getElementById("timeLabel2");
+      if (tl2) tl2.textContent = state.lang === "so" ? "Waqtiga Muuqaalka 2aad" : "Video #2 Daily Time";
+      const tl1 = document.getElementById("timeLabel");
+      if (tl1) tl1.textContent = state.lang === "so" ? "Waqtiga Muuqaalka 1aad" : "Video #1 Daily Time";
+      document.getElementById("statScheduleValue").textContent = state.scheduleActive
+        ? `ACTIVE • ${state.uploadTime.replace(" UTC", "")} & ${(state.uploadTime2 || "18:00 UTC")}`
+        : t.schedOff;
+      document.getElementById("statScheduleValue").style.color = state.scheduleActive ? "#6ee7b7" : "#94a3b8";
+      const qCount = Math.min(2, Number(state.todayDoneCount || 0));
+      const qLeft = Math.max(0, 2 - qCount);
+      const qTxt = document.getElementById("dailyQuotaText");
+      const qPill = document.getElementById("dailyQuotaPill");
+      if (qTxt && qPill) {
+        if (state.lang === "so") {
+          qTxt.textContent = `Maanta: ${qCount} / 2 muuqaal ayaa la soo dhigay`;
+          qPill.textContent = qLeft === 0 ? "Dhammaystiran!" : `${qLeft} baa hadhay`;
+        } else {
+          qTxt.textContent = `Today: ${qCount} / 2 videos uploaded`;
+          qPill.textContent = qLeft === 0 ? "All done!" : `${qLeft} left`;
+        }
+        qPill.style.background = qLeft === 0 ? "rgba(16,185,129,0.2)" : (qCount === 1 ? "rgba(245,158,11,0.2)" : "rgba(148,163,184,0.2)");
+        qPill.style.color = qLeft === 0 ? "#6ee7b7" : (qCount === 1 ? "#fcd34d" : "#cbd5e1");
+      }
       document.getElementById("simpleNote").textContent = t.simpleNote;
       document.getElementById("managePlanBtn").textContent = t.managePlanBtn;
 
@@ -3101,6 +3145,8 @@
         return;
       }
       state.uploadTime = document.getElementById("uploadTime").value;
+      const t2Save = document.getElementById("uploadTime2");
+      if (t2Save) state.uploadTime2 = t2Save.value;
       state.scheduleActive = true;
       saveState();
       render();
@@ -3124,6 +3170,10 @@
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo",
             is_enabled: true
           };
+          state.savedNiche = payload.niche;
+          state.savedDuration = payload.duration_minutes;
+          saveState();
+          render();
           const res = await supaFetch("/rest/v1/schedules?on_conflict=user_id,platform", {
             method: "POST",
             headers: { "Prefer": "resolution=merge-duplicates,return=representation" },
@@ -3735,8 +3785,9 @@
     });
 
     document.getElementById("adminPlatformSelect").addEventListener("change", syncAdminPlatformFields);
-    document.getElementById("adminGenVipBtn").addEventListener("click", () => {
+    document.getElementById("adminGenVipBtn").addEventListener("click", async () => {
       const inp = document.getElementById("adminVipCustomInput");
+      const btn = document.getElementById("adminGenVipBtn");
       let code = inp.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
       if (!code) {
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -3744,13 +3795,40 @@
         for (let i = 0; i < 4; i++) r += chars[Math.floor(Math.random() * chars.length)];
         code = "VIP-" + r;
       }
-      if (!state.vipCodes.some(v => v.code === code)) {
-        state.vipCodes.unshift({ code, usedBy: "", createdAt: new Date().toISOString() });
+      btn.disabled = true;
+      try {
+        const sess = loadSupaSession();
+        if (sess && sess.access_token) {
+          const res = await supaFetch("/rest/v1/invite_codes", {
+            method: "POST",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify({ code, platform: "both", is_used: false })
+          });
+          if (!res.ok) {
+            const errTxt = await res.text();
+            showToast(state.lang === "so"
+              ? "Supabase wuu diiday (ma login-ka Admin-ka tahay?): " + res.status
+              : "Supabase denied VIP creation (" + res.status + "): " + errTxt.slice(0, 80));
+            return;
+          }
+          showToast(state.lang === "so"
+            ? "VIP Code " + code + " si dhab ah ayaa loogu kaydiyay Supabase!"
+            : "VIP Code " + code + " saved to Supabase!");
+        }
+        if (!state.vipCodes.some(v => v.code === code)) {
+          state.vipCodes.unshift({ code, usedBy: "", createdAt: new Date().toISOString() });
+        }
+        inp.value = "";
+        saveState();
+        renderAdmin();
+        copyText(code);
+      } catch (e) {
+        showToast(state.lang === "so"
+          ? "Khalad ayaa dhacay markii la samaynayay VIP code."
+          : "Error creating VIP code.");
+      } finally {
+        btn.disabled = false;
       }
-      inp.value = "";
-      saveState();
-      renderAdmin();
-      copyText(code);
     });
 
     document.getElementById("submitFreeCodeBtn").addEventListener("click", async () => {
@@ -3853,6 +3931,35 @@
         }, 300);
       }
     } catch (e) {}
+
+    (async function syncScheduleFromSupabase() {
+      try {
+        const sess = loadSupaSession();
+        if (!sess || !sess.access_token || !sess.user || !sess.user.id) return;
+        const res = await supaFetch(`/rest/v1/schedules?user_id=eq.${sess.user.id}&select=*&limit=1`);
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (rows && rows.length > 0) {
+          const row = rows[0];
+          state.scheduleActive = Boolean(row.is_enabled);
+          if (row.niche) state.savedNiche = row.niche;
+          if (row.duration_minutes) state.savedDuration = row.duration_minutes;
+          if (row.daily_time) state.uploadTime = String(row.daily_time).slice(0, 5) + " UTC";
+          saveState();
+          render();
+        }
+        const todayUtc = new Date().toISOString().slice(0, 10) + "T00:00:00Z";
+        const jRes = await supaFetch(`/rest/v1/video_jobs?user_id=eq.${sess.user.id}&created_at=gte.${todayUtc}&select=id,status`);
+        if (jRes.ok) {
+          const jRows = await jRes.json();
+          state.todayDoneCount = Array.isArray(jRows)
+            ? jRows.filter(j => j.status === "done" || j.status === "generating" || j.status === "queued").length
+            : 0;
+          saveState();
+          render();
+        }
+      } catch (e) {}
+    })();
 
     checkScheduledDeletion();
     render();
