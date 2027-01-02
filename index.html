@@ -1899,6 +1899,27 @@
         else localStorage.removeItem(SUPA_SESSION_KEY);
       } catch (e) {}
     }
+    async function refreshSupaSession() {
+      const sess = loadSupaSession();
+      if (!sess || !sess.refresh_token) return null;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ refresh_token: sess.refresh_token })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && data.access_token) {
+          saveSupaSession(data);
+          return data;
+        }
+      } catch (e) {}
+      return null;
+    }
     async function supaFetch(endpoint, options = {}) {
       const sess = loadSupaSession();
       const headers = {
@@ -1909,7 +1930,15 @@
       if (sess && sess.access_token && !headers.Authorization) {
         headers.Authorization = `Bearer ${sess.access_token}`;
       }
-      return fetch(`${SUPABASE_URL}${endpoint}`, { ...options, headers });
+      let res = await fetch(`${SUPABASE_URL}${endpoint}`, { ...options, headers });
+      if (res.status === 401 && sess && sess.refresh_token && !endpoint.includes("/auth/v1/token")) {
+        const fresh = await refreshSupaSession();
+        if (fresh && fresh.access_token) {
+          headers.Authorization = `Bearer ${fresh.access_token}`;
+          res = await fetch(`${SUPABASE_URL}${endpoint}`, { ...options, headers });
+        }
+      }
+      return res;
     }
     function syncLocalProfile(userObj, profileRow, ytUrl = "") {
       const email = (userObj.email || "").toLowerCase();
@@ -3125,12 +3154,34 @@
               status: "queued"
             })
           });
-          if (jobRes && jobRes.ok) {
-            await supaFetch("/functions/v1/trigger-worker", {
-              method: "POST"
-            });
+          if (!jobRes || !jobRes.ok) {
+            showToast(state.lang === "so"
+              ? "Fadlan Logout garee oo dib u Login garee, kadibna mar kale riix."
+              : "Please log out and log back in, then try again.");
+            return;
           }
-        } catch (e) {}
+          const trigRes = await fetch(`${SUPABASE_URL}/functions/v1/trigger-worker`, {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_PUBLISHABLE_KEY,
+              "Content-Type": "application/json"
+            }
+          });
+          if (trigRes && trigRes.ok) {
+            showToast(state.lang === "so"
+              ? "Worker-ka si otomaatig ah ayuu u bilowday! ~15 daqiiqo kadib wuxuu ku soo dhacayaa YouTube."
+              : "Worker started automatically! Video will upload to YouTube in ~15 min.");
+          } else {
+            showToast(state.lang === "so"
+              ? "Job-ka waa la diray, laakiin trigger-worker ma kicin (status " + (trigRes ? trigRes.status : "err") + ")."
+              : "Job queued, but trigger-worker failed (status " + (trigRes ? trigRes.status : "err") + ").");
+          }
+        } catch (e) {
+          showToast(state.lang === "so"
+            ? "Khalad ayaa dhacay markii la dirayay job-ka. Mar kale isku day."
+            : "Error starting video job. Please try again.");
+          return;
+        }
       }
       runDailyDemo();
     });
