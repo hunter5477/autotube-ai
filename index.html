@@ -491,10 +491,10 @@
             </div>
           </div>
 
-          <div class="btn-row" style="flex-wrap:wrap;">
-            <button id="saveScheduleBtn" class="btn btn-primary btn-lg"></button>
-            <button id="pauseScheduleBtn" class="btn btn-danger btn-lg hidden" type="button">Turn OFF Daily</button>
-            <button id="runNowBtn" class="btn btn-secondary btn-lg"></button>
+          <div class="btn-row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <button id="saveScheduleBtn" class="btn btn-primary btn-lg" style="flex:1 1 200px;white-space:nowrap;"></button>
+            <button id="runNowBtn" class="btn btn-secondary btn-lg" style="flex:1 1 180px;white-space:nowrap;"></button>
+            <button id="pauseScheduleBtn" class="btn btn-lg hidden" type="button" style="flex:1 1 100%;background:rgba(225,29,72,0.18);border:1px solid rgba(251,113,133,0.55);color:#fda4af;font-weight:700;">Turn OFF Daily</button>
           </div>
 
           <div id="progressPanel" class="progress-box hidden">
@@ -525,6 +525,7 @@
             <span id="dailyQuotaText">Today: 0 / 2 videos uploaded</span>
             <span id="dailyQuotaPill" style="font-size:11.5px;padding:3px 9px;border-radius:999px;background:rgba(148,163,184,0.2);color:#cbd5e1;">2 left</span>
           </div>
+          <div id="dailyQuotaErr" class="hidden" style="margin-top:8px;padding:9px 12px;border-radius:10px;background:rgba(225,29,72,0.16);border:1px solid rgba(251,113,133,0.45);color:#fda4af;font-size:12px;line-height:1.45;word-break:break-word;"></div>
           <div id="simpleNote" class="note-box"></div>
           <button id="managePlanBtn" class="btn btn-amber-outline w-full"></button>
         </div>
@@ -1781,7 +1782,7 @@
       document.getElementById("dashSub").textContent = t.dashSub;
       const badge = document.getElementById("ytStatusBadge");
       badge.classList.toggle("on", state.ytConnected);
-      document.getElementById("ytStatusText").textContent = state.ytConnected ? `${t.ytConnected} (${state.ytChannel})` : t.ytDisconnected;
+      document.getElementById("ytStatusText").textContent = state.ytConnected ? (state.ytChannel && state.ytChannel !== "YouTube Connected" ? `${t.ytConnected} (${state.ytChannel})` : t.ytConnected) : t.ytDisconnected;
       document.getElementById("ytConnectBtn").textContent = state.ytConnected ? t.ytDisconnectBtn : t.ytConnectBtn;
       const ttBadge = document.getElementById("ttStatusBadge");
       ttBadge.classList.toggle("on", state.ttConnected);
@@ -1842,15 +1843,36 @@
       const qTxt = document.getElementById("dailyQuotaText");
       const qPill = document.getElementById("dailyQuotaPill");
       if (qTxt && qPill) {
+        const inProg = Number(state.todayInProgress || 0);
         if (state.lang === "so") {
-          qTxt.textContent = `Maanta: ${qCount} / 2 muuqaal ayaa la soo dhigay`;
-          qPill.textContent = qLeft === 0 ? "Dhammaystiran!" : `${qLeft} baa hadhay`;
+          qTxt.textContent = inProg > 0
+            ? `Maanta: ${qCount} / 2 la soo dhigay • ${inProg} waa socda`
+            : `Maanta: ${qCount} / 2 muuqaal ayaa la soo dhigay`;
+          qPill.textContent = inProg > 0 ? "Waa socda..." : (qLeft === 0 ? "Dhammaystiran!" : `${qLeft} baa hadhay`);
         } else {
-          qTxt.textContent = `Today: ${qCount} / 2 videos uploaded`;
-          qPill.textContent = qLeft === 0 ? "All done!" : `${qLeft} left`;
+          qTxt.textContent = inProg > 0
+            ? `Today: ${qCount} / 2 uploaded • ${inProg} uploading now`
+            : `Today: ${qCount} / 2 videos uploaded`;
+          qPill.textContent = inProg > 0 ? "Uploading..." : (qLeft === 0 ? "All done!" : `${qLeft} left`);
         }
-        qPill.style.background = qLeft === 0 ? "rgba(16,185,129,0.2)" : (qCount === 1 ? "rgba(245,158,11,0.2)" : "rgba(148,163,184,0.2)");
-        qPill.style.color = qLeft === 0 ? "#6ee7b7" : (qCount === 1 ? "#fcd34d" : "#cbd5e1");
+        const lastErr = state.todayLastError || "";
+        const qErrEl = document.getElementById("dailyQuotaErr");
+        if (lastErr && inProg === 0) {
+          qPill.textContent = state.lang === "so" ? "Fashilmay" : "Failed";
+          qPill.style.background = "rgba(225,29,72,0.25)";
+          qPill.style.color = "#fda4af";
+          if (qErrEl) {
+            qErrEl.classList.remove("hidden");
+            qErrEl.textContent = (state.lang === "so" ? "Sababta uu u diiday: " : "Last upload failed: ") + lastErr;
+          }
+        } else {
+          qPill.style.background = qLeft === 0 ? "rgba(16,185,129,0.2)" : (qCount === 1 ? "rgba(245,158,11,0.2)" : "rgba(148,163,184,0.2)");
+          qPill.style.color = qLeft === 0 ? "#6ee7b7" : (qCount === 1 ? "#fcd34d" : "#cbd5e1");
+          if (qErrEl) {
+            qErrEl.classList.add("hidden");
+            qErrEl.textContent = "";
+          }
+        }
       }
       document.getElementById("simpleNote").textContent = t.simpleNote;
       document.getElementById("managePlanBtn").textContent = t.managePlanBtn;
@@ -3987,12 +4009,18 @@
           render();
         }
         const todayUtc = new Date().toISOString().slice(0, 10) + "T00:00:00Z";
-        const jRes = await supaFetch(`/rest/v1/video_jobs?user_id=eq.${sess.user.id}&created_at=gte.${todayUtc}&select=id,status`);
+        const jRes = await supaFetch(`/rest/v1/video_jobs?user_id=eq.${sess.user.id}&created_at=gte.${todayUtc}&select=id,status,error_message&order=created_at.desc`);
         if (jRes.ok) {
           const jRows = await jRes.json();
-          state.todayDoneCount = Array.isArray(jRows)
-            ? jRows.filter(j => j.status === "done" || j.status === "generating" || j.status === "queued").length
-            : 0;
+          const list = Array.isArray(jRows) ? jRows : [];
+          state.todayDoneCount = list.filter(j => j.status === "done").length;
+          state.todayInProgress = list.filter(j => j.status === "generating" || j.status === "queued").length;
+          const latestFail = list.find(j => j.status === "failed");
+          if (latestFail && list[0] && list[0].status === "failed") {
+            state.todayLastError = latestFail.error_message || "Video upload failed.";
+          } else {
+            state.todayLastError = "";
+          }
           saveState();
           render();
         }
