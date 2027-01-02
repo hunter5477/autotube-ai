@@ -491,8 +491,9 @@
             </div>
           </div>
 
-          <div class="btn-row">
+          <div class="btn-row" style="flex-wrap:wrap;">
             <button id="saveScheduleBtn" class="btn btn-primary btn-lg"></button>
+            <button id="pauseScheduleBtn" class="btn btn-danger btn-lg hidden" type="button">Turn OFF Daily</button>
             <button id="runNowBtn" class="btn btn-secondary btn-lg"></button>
           </div>
 
@@ -1809,6 +1810,11 @@
       document.getElementById("voiceLabel").textContent = t.voiceLabel;
       document.getElementById("timeLabel").textContent = t.timeLabel;
       document.getElementById("saveScheduleBtn").textContent = t.saveScheduleBtn;
+      const pauseBtn = document.getElementById("pauseScheduleBtn");
+      if (pauseBtn) {
+        pauseBtn.classList.toggle("hidden", !state.scheduleActive);
+        pauseBtn.textContent = state.lang === "so" ? "Dami (OFF)" : "Turn OFF Daily";
+      }
       document.getElementById("runNowBtn").textContent = state.generating ? t.runningBtn : t.runNowBtn;
       document.getElementById("runNowBtn").disabled = state.generating;
       document.getElementById("uploadTime").value = state.uploadTime;
@@ -3186,6 +3192,38 @@
         } catch (e) {}
       }
       showToast(t.savedScheduleToast);
+    });
+    document.getElementById("pauseScheduleBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("pauseScheduleBtn");
+      btn.disabled = true;
+      try {
+        const sess = loadSupaSession();
+        if (sess && sess.access_token && sess.user && sess.user.id) {
+          const res = await supaFetch(`/rest/v1/schedules?user_id=eq.${sess.user.id}`, {
+            method: "PATCH",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify({ is_enabled: false })
+          });
+          if (!res.ok) {
+            showToast(state.lang === "so"
+              ? "Supabase lama damin karin hadda (" + res.status + ")."
+              : "Could not pause schedule in Supabase (" + res.status + ").");
+            return;
+          }
+        }
+        state.scheduleActive = false;
+        saveState();
+        render();
+        showToast(state.lang === "so"
+          ? "Upload-ka maalinlaha ah waa la damiyay (OFF)."
+          : "Daily auto-upload is now turned OFF.");
+      } catch (e) {
+        showToast(state.lang === "so"
+          ? "Khalad ayaa dhacay markii la daminayay."
+          : "Error turning off daily schedule.");
+      } finally {
+        btn.disabled = false;
+      }
     });
     document.getElementById("runNowBtn").addEventListener("click", async () => {
       const sess = loadSupaSession();
