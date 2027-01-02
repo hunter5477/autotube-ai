@@ -459,7 +459,8 @@
                 <option value="1">1 min (Short)</option>
                 <option value="3">3 min (TikTok 9:16)</option>
                 <option value="10">10 min</option>
-                <option value="20" selected>20 min</option>
+                <option value="12">12 min</option>
+                <option value="15" selected>15 min</option>
               </select>
               <div id="ttFormatNote" style="font-size:11.5px;color:#5eead4;margin-top:6px;font-weight:600;"></div>
             </div>
@@ -3116,9 +3117,9 @@
           const payload = {
             user_id: sess.user.id,
             platform: plat,
-            niche: (customTopicEl && customTopicEl.value.trim()) || (topicModeEl && topicModeEl.value) || "World History",
+            niche: (customTopicEl && customTopicEl.value.trim()) || (topicModeEl && topicModeEl.options[topicModeEl.selectedIndex] ? topicModeEl.options[topicModeEl.selectedIndex].text.trim() : topicModeEl.value) || "World History",
             language: (langEl && langEl.value) ? langEl.value : (state.lang || "en"),
-            duration_minutes: Number.isFinite(durVal) ? Math.min(20, Math.max(1, durVal)) : 12,
+            duration_minutes: Number.isFinite(durVal) ? Math.min(15, Math.max(1, durVal)) : 15,
             daily_time: timeVal,
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo",
             is_enabled: true
@@ -3142,7 +3143,7 @@
         try {
           const customEl = document.getElementById("customTopicInput");
           const modeEl = document.getElementById("topicMode");
-          const topic = (customEl && customEl.value.trim()) || (modeEl && modeEl.value) || "World History Documentary";
+          const topic = (customEl && customEl.value.trim()) || (modeEl && modeEl.options[modeEl.selectedIndex] ? modeEl.options[modeEl.selectedIndex].text.trim() : modeEl.value) || "World History Documentary";
           const plat = (state.ytConnected && state.ttConnected) ? "both" : (state.ttConnected ? "tiktok" : "youtube");
           const jobRes = await supaFetch("/rest/v1/video_jobs", {
             method: "POST",
